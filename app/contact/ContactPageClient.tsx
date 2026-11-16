@@ -1,83 +1,104 @@
 "use client"
-import { useSearchParams } from "next/navigation"
+
 import { Suspense } from "react"
+import { useSearchParams } from "next/navigation"
+import { Clock, Mail, MapPin, Phone, Truck } from "lucide-react"
 import ContactForm from "../components/ContactForm"
-import { Phone, Mail, MapPin, Clock } from "lucide-react"
-import { SITE_CONTACT } from "@/lib/site"
+import { SITE, SITE_CONTACT, SITE_HOURS } from "@/lib/site"
 
-function ContactPageContent() {
-  return (
-    <div className="py-12">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-4">Contact Us</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Ready to get the medical equipment you need? We&apos;re here to help. Choose how you&apos;d like to connect with
-            us.
-          </p>
-        </div>
-
-        {/* Contact Options */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          <div className="card text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Phone className="text-blue-600" size={32} />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-900 mb-2">Call Us</h3>
-            <p className="text-gray-600 mb-4">Speak with our team directly</p>
-            <a href={SITE_CONTACT.phoneHref} className="btn-primary">
-              {SITE_CONTACT.phoneDisplay}
-            </a>
-          </div>
-
-          <div className="card text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Mail className="text-blue-600" size={32} />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-900 mb-2">Email Us</h3>
-            <p className="text-gray-600 mb-4">Send us your questions</p>
-            <a href="mailto:info@ochospitalbeds.com" className="btn-primary">
-              Send Email
-            </a>
-          </div>
-
-          <div className="card text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <MapPin className="text-blue-600" size={32} />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-900 mb-2">Service Area</h3>
-            <p className="text-gray-600 mb-4">All of Southern California</p>
-            <span className="text-blue-600 font-medium">Free Delivery</span>
-          </div>
-
-          <div className="card text-center">
-            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Clock className="text-blue-600" size={32} />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-900 mb-2">Hours</h3>
-            <p className="text-gray-600 mb-2">Mon-Fri: 8AM-6PM</p>
-            <p className="text-gray-600">24/7 Emergency Support</p>
-          </div>
-        </div>
-
-        {/* Contact Form */}
-        <Suspense fallback={<div className="text-center">Loading contact form...</div>}>
-          <ContactFormWrapper />
-        </Suspense>
-      </div>
-    </div>
-  )
-}
-
-export function ContactFormWrapper() {
+function ContactFormWrapper() {
   const search = useSearchParams()
   const type = search.get("type") ?? undefined
   const product = search.get("product") ?? undefined
 
-  return <ContactForm initialType={type} initialProduct={product} />
+  // Remount when the query changes so the title and product field update.
+  return <ContactForm key={`${type}|${product}`} initialType={type} initialProduct={product} />
 }
 
 export default function ContactPageClient() {
-  return <ContactPageContent />
+  return (
+    <>
+      <section className="border-b border-sand-200 bg-sand-50">
+        <div className="shell py-10 md:py-14">
+          <p className="eyebrow">Contact</p>
+          <h1 className="mt-3 text-4xl font-semibold md:text-5xl">Contact us</h1>
+          <p className="mt-4 max-w-2xl text-lg text-ink-muted">
+            Ready to get the medical equipment you need? We&apos;re here to help. Call, email, or send us a message
+            below.
+          </p>
+        </div>
+      </section>
+
+      <div className="shell grid gap-8 py-10 md:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+        <aside aria-label="Contact details" className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+          <a
+            href={SITE_CONTACT.phoneHref}
+            className="surface group flex items-center gap-4 p-5 transition-colors hover:border-brand-300 sm:p-6"
+          >
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white">
+              <Phone aria-hidden className="h-5 w-5" />
+            </span>
+            <span>
+              <span className="block font-display text-sm font-semibold text-ink-muted">Call us</span>
+              <span className="block font-display text-2xl font-semibold text-navy-900 group-hover:text-brand-700">
+                {SITE_CONTACT.phoneDisplay}
+              </span>
+              <span className="block text-[0.95rem] text-ink-muted">Speak with our team directly</span>
+            </span>
+          </a>
+
+          <a
+            href={SITE_CONTACT.emailHref}
+            className="surface group flex items-center gap-4 p-5 transition-colors hover:border-brand-300 sm:p-6"
+          >
+            <span className="icon-chip">
+              <Mail aria-hidden className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-sm font-semibold text-ink-muted">Email us</span>
+              <span className="block font-display text-lg font-semibold break-all text-navy-900 group-hover:text-brand-700">
+                {SITE_CONTACT.email}
+              </span>
+              <span className="block text-[0.95rem] text-ink-muted">Send us your questions anytime</span>
+            </span>
+          </a>
+
+          <div className="surface grid gap-6 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-1">
+            <div className="flex gap-4">
+              <span className="icon-chip">
+                <MapPin aria-hidden className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-semibold">Service area</h2>
+                <p className="mt-1 text-ink-muted">All of Southern California, including:</p>
+                <p className="mt-1 text-[0.95rem] text-navy-900">
+                  {SITE.serviceAreas.map((county) => county.replace(" County", "")).join(", ")} counties
+                </p>
+                <p className="mt-2 flex items-center gap-2 text-[0.95rem] font-semibold text-brand-700">
+                  <Truck aria-hidden className="h-4 w-4" />
+                  Free delivery &amp; setup
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <span className="icon-chip">
+                <Clock aria-hidden className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-semibold">Hours</h2>
+                <p className="mt-1 text-ink-muted">{SITE_HOURS.weekdays}</p>
+                <p className="text-ink-muted">{SITE_HOURS.emergency}</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <Suspense fallback={<div className="surface p-8 text-center text-ink-muted">Loading contact form…</div>}>
+            <ContactFormWrapper />
+          </Suspense>
+        </div>
+      </div>
+    </>
+  )
 }

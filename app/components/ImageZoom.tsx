@@ -138,7 +138,12 @@ export default function ImageZoom({ images, initialIndex, productName, onClose }
   if (!mounted) return null
 
   const modal = (
-    <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${productName} photos`}
+    >
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-black/50 to-transparent">
         <div className="flex items-center justify-between p-6">

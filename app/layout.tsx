@@ -1,19 +1,27 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Poppins } from "next/font/google"
+import { Nunito_Sans, Poppins } from "next/font/google"
 import "./globals.css"
 import Header from "./components/Header"
 import Footer from "./components/Footer"
 import ScrollToTop from "./components/ScrollToTop"
 import PageTransition from "./components/PageTransition"
+import MobileCallBar from "./components/MobileCallBar"
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "./components/GoogleTagManager"
-import { Suspense } from "react"
 import { SITE } from "@/lib/site"
 
-const poppins = Poppins({
+// Poppins (from the existing brand) for headings; Nunito Sans for easy-to-read body text.
+const headingFont = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
   display: "swap",
+  variable: "--font-heading",
+})
+
+const bodyFont = Nunito_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-body",
 })
 
 export const metadata: Metadata = {
@@ -90,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
       <head>
         <GoogleTagManagerHead />
         <link rel="manifest" href="/manifest.json" />
@@ -99,15 +107,24 @@ export default function RootLayout({
         <meta name="geo.position" content="34.0522;-118.2437" />
         <meta name="ICBM" content="34.0522, -118.2437" />
       </head>
-      <body className={`${poppins.className} bg-white text-gray-900`}>
+      <body className="bg-white font-sans text-ink antialiased">
         <GoogleTagManagerBody />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-5 focus:py-3 focus:font-semibold focus:text-white"
+        >
+          Skip to main content
+        </a>
         <PageTransition />
         <Header />
-        <Suspense>
-          <main className="min-h-screen">{children}</main>
-        </Suspense>
+        {/* No Suspense wrapper here: it delayed revealing page content (and #anchor
+            scrolling) until after the header. The contact form has its own boundary. */}
+        <main id="main" className="min-h-[60vh]">
+          {children}
+        </main>
         <Footer />
         <ScrollToTop />
+        <MobileCallBar />
       </body>
     </html>
   )

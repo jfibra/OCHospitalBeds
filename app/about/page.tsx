@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { Shield, Heart, Users, MapPin } from "lucide-react"
+import { CalendarCheck, Heart, HeartHandshake, MapPin, Shield, ShieldCheck, Truck, Users } from "lucide-react"
+import ContactBand from "../components/ContactBand"
+import { SITE } from "@/lib/site"
 import { buildPageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,224 +20,224 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 })
 
+const QUICK_FACTS = [
+  { icon: CalendarCheck, text: "Serving the community since 2020" },
+  { icon: Truck, text: "Free delivery & setup" },
+  { icon: MapPin, text: "Five Southern California counties" },
+]
+
+const AUDIENCES = [
+  {
+    icon: Users,
+    title: "Seniors & families",
+    text: "Supporting seniors who want to age in place and families caring for elderly loved ones at home.",
+  },
+  {
+    icon: Heart,
+    title: "Caregivers",
+    text: "Helping professional and family caregivers provide the best possible care with proper equipment.",
+  },
+  {
+    icon: Shield,
+    title: "Recovery patients",
+    text: "Supporting patients recovering from surgery or illness who need temporary medical equipment.",
+  },
+]
+
+const VALUES = [
+  {
+    icon: ShieldCheck,
+    title: "Safety first",
+    text: "Every piece of equipment is thoroughly cleaned, sanitized, and inspected before delivery to ensure your safety and peace of mind.",
+  },
+  {
+    icon: Heart,
+    title: "Compassionate service",
+    text: "We understand that medical equipment needs often come during difficult times. Our team approaches every interaction with empathy and care.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Community focus",
+    text: "As a local business, we're committed to serving our community and building lasting relationships with our customers.",
+  },
+  {
+    icon: Truck,
+    title: "Reliable delivery",
+    text: "When you need medical equipment, timing matters. We pride ourselves on prompt, reliable delivery and setup service.",
+  },
+]
 
 export default function AboutPage() {
   return (
-    <div className="py-12">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-6">About OCHospitalBeds</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            We&apos;re dedicated to helping families and caregivers provide the best possible care at home with quality
-            medical equipment rentals.
-          </p>
-        </div>
-
-        {/* Mission Section */}
-        <section className="mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-blue-900 mb-6">Our Mission</h2>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                At OCHospitalBeds, we believe that quality healthcare should be accessible in the comfort of your own
-                home. Since 2020, we've been serving the community by providing clean, reliable, and affordable medical
-                equipment rentals.
-              </p>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                Our team understands the challenges that come with caring for loved ones, especially seniors who prefer
-                to recover and age in place. That&apos;s why we&apos;ve made it our mission to remove the barriers to
-                accessing quality medical equipment.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    <Shield className="text-blue-600" size={24} />
-                  </div>
-                  <span className="text-lg font-medium text-blue-900">Quality Assured</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    <Heart className="text-blue-600" size={24} />
-                  </div>
-                  <span className="text-lg font-medium text-blue-900">Compassionate Care</span>
-                </div>
-              </div>
-            </div>
-            <div className="relative">
-              <Image
-                src="/healthcare-team.jpg"
-                alt="Professional healthcare team at OCHospitalBeds"
-                width={600}
-                height={400}
-                className="rounded-2xl shadow-lg"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Who We Help Section */}
-        <section className="mb-16 bg-blue-50 rounded-2xl p-8 md:p-12">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-blue-900 mb-4">Who We Help</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              We're proud to serve diverse members of the community with their medical equipment needs.
+    <>
+      {/* Intro */}
+      <section className="bg-sand-50">
+        <div className="shell grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">
+          <div>
+            <p className="eyebrow">About us</p>
+            <h1 className="mt-3 text-4xl font-semibold md:text-5xl">About OCHospitalBeds</h1>
+            <p className="mt-5 max-w-xl text-lg text-ink-muted sm:text-xl">
+              We&apos;re dedicated to helping families and caregivers provide the best possible care at home with
+              quality medical equipment rentals.
             </p>
+            <ul className="mt-8 grid max-w-md gap-3">
+              {QUICK_FACTS.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-sand-200">
+                  <span className="icon-chip h-10 w-10">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <span className="text-[0.95rem] font-semibold text-navy-900">{text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            <div className="text-center">
-              <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
-                <Users className="text-blue-600" size={40} />
-              </div>
-              <h3 className="text-2xl font-semibold text-blue-900 mb-3">Seniors & Families</h3>
-              <p className="text-lg text-gray-600">
-                Supporting seniors who want to age in place and families caring for elderly loved ones at home.
-              </p>
-            </div>
-
-            <div className="text-center">
-              <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
-                <Heart className="text-blue-600" size={40} />
-              </div>
-              <h3 className="text-2xl font-semibold text-blue-900 mb-3">Caregivers</h3>
-              <p className="text-lg text-gray-600">
-                Helping professional and family caregivers provide the best possible care with proper equipment.
-              </p>
-            </div>
-
-            <div className="text-center">
-              <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
-                <Shield className="text-blue-600" size={40} />
-              </div>
-              <h3 className="text-2xl font-semibold text-blue-900 mb-3">Recovery Patients</h3>
-              <p className="text-lg text-gray-600">
-                Supporting patients recovering from surgery or illness who need temporary medical equipment.
-              </p>
-            </div>
-          </div>
-
-          {/* Additional image showing senior care */}
-          <div className="text-center">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-sand-200 shadow-xl shadow-navy-900/10">
             <Image
               src="/senior-care-home.jpg"
-              alt="Healthcare professional providing compassionate care to senior patient at home"
-              width={800}
-              height={400}
-              className="rounded-2xl shadow-lg mx-auto"
+              alt="Patient resting comfortably and reading in an adjustable hospital bed"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
             />
-            <p className="text-sm text-gray-500 mt-2 italic">Comfortable care at home with our medical equipment</p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Service Area Section */}
-        <section className="mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-1 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-blue-900 mb-6 text-center">
-                <MapPin className="inline-block mr-3 text-blue-600" size={36} />
-                Service Area
-              </h2>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed text-center max-w-3xl mx-auto">
-                We proudly serve Southern California and the surrounding metropolitan area. Our delivery team knows the
-                area well and can typically provide same-day or next-day delivery and setup.
+      {/* Mission */}
+      <section aria-labelledby="mission-title" className="py-16 md:py-24">
+        <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative order-last aspect-[3/2] overflow-hidden rounded-3xl bg-sand-200 lg:order-first">
+            <Image
+              src="/healthcare-team.jpg"
+              alt="Professional healthcare team at OCHospitalBeds"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          <div>
+            <p className="eyebrow">Our mission</p>
+            <h2 id="mission-title" className="mt-3 text-3xl font-semibold md:text-4xl">
+              Quality care, in the comfort of home
+            </h2>
+            <div className="mt-5 space-y-4 text-lg text-ink-muted">
+              <p>
+                At OCHospitalBeds, we believe that quality healthcare should be accessible in the comfort of your own
+                home. Since 2020, we&apos;ve been serving the community by providing clean, reliable, and affordable
+                medical equipment rentals.
               </p>
-
-              <div className="space-y-6 text-center">
-                <h3 className="text-xl font-semibold text-blue-900">Counties We Serve:</h3>
-                <div className="flex flex-wrap justify-center gap-4 max-w-4xl mx-auto">
-                  <div className="bg-white border-2 border-blue-200 rounded-lg px-6 py-3 shadow-sm hover:shadow-md transition-shadow">
-                    <span className="text-lg font-medium text-blue-900">Orange County</span>
-                  </div>
-                  <div className="bg-white border-2 border-blue-200 rounded-lg px-6 py-3 shadow-sm hover:shadow-md transition-shadow">
-                    <span className="text-lg font-medium text-blue-900">Los Angeles County</span>
-                  </div>
-                  <div className="bg-white border-2 border-blue-200 rounded-lg px-6 py-3 shadow-sm hover:shadow-md transition-shadow">
-                    <span className="text-lg font-medium text-blue-900">San Diego County</span>
-                  </div>
-                  <div className="bg-white border-2 border-blue-200 rounded-lg px-6 py-3 shadow-sm hover:shadow-md transition-shadow">
-                    <span className="text-lg font-medium text-blue-900">Riverside County</span>
-                  </div>
-                  <div className="bg-white border-2 border-blue-200 rounded-lg px-6 py-3 shadow-sm hover:shadow-md transition-shadow">
-                    <span className="text-lg font-medium text-blue-900">San Bernardino County</span>
-                  </div>
-                </div>
-                <p className="text-lg text-gray-600 mt-6">
-                  Don&apos;t see your area listed?{" "}
-                  <Link href="/contact" className="text-blue-600 hover:text-blue-800 font-medium">
-                    Contact us
-                  </Link>{" "}
-                  - we may still be able to help!
-                </p>
-              </div>
+              <p>
+                Our team understands the challenges that come with caring for loved ones, especially seniors who
+                prefer to recover and age in place. That&apos;s why we&apos;ve made it our mission to remove the
+                barriers to accessing quality medical equipment.
+              </p>
             </div>
+            <ul className="mt-6 flex flex-wrap gap-3">
+              <li className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-800">
+                <ShieldCheck aria-hidden className="h-4 w-4" />
+                Quality assured
+              </li>
+              <li className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 font-semibold text-brand-800">
+                <Heart aria-hidden className="h-4 w-4" />
+                Compassionate care
+              </li>
+            </ul>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Values Section */}
-        <section className="bg-white rounded-2xl border-2 border-blue-100 p-8 md:p-12">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-blue-900 mb-4">Our Values</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              These core values guide everything we do at OCHospitalBeds.
+      {/* Who we help */}
+      <section aria-labelledby="audience-title" className="bg-sand-50 py-16 md:py-24">
+        <div className="shell">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Who we help</p>
+            <h2 id="audience-title" className="mt-3 text-3xl font-semibold md:text-4xl">
+              Supporting care at every stage
+            </h2>
+            <p className="mt-4 text-lg text-ink-muted">
+              We&apos;re proud to serve diverse members of the community with their medical equipment needs.
             </p>
           </div>
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            {AUDIENCES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="surface p-6 md:p-7">
+                <span className="icon-chip">
+                  <Icon aria-hidden className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-ink-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="flex gap-4">
-              <div className="bg-blue-100 p-3 rounded-full flex-shrink-0">
-                <Shield className="text-blue-600" size={24} />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-blue-900 mb-2">Safety First</h3>
-                <p className="text-gray-600">
-                  Every piece of equipment is thoroughly cleaned, sanitized, and inspected before delivery to ensure
-                  your safety and peace of mind.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="bg-blue-100 p-3 rounded-full flex-shrink-0">
-                <Heart className="text-blue-600" size={24} />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-blue-900 mb-2">Compassionate Service</h3>
-                <p className="text-gray-600">
-                  We understand that medical equipment needs often come during difficult times. Our team approaches
-                  every interaction with empathy and care.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="bg-blue-100 p-3 rounded-full flex-shrink-0">
-                <Users className="text-blue-600" size={24} />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-blue-900 mb-2">Community Focus</h3>
-                <p className="text-gray-600">
-                  As a local business, we're committed to serving our community and building lasting relationships with
-                  our customers.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="bg-blue-100 p-3 rounded-full flex-shrink-0">
-                <MapPin className="text-blue-600" size={24} />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-blue-900 mb-2">Reliable Delivery</h3>
-                <p className="text-gray-600">
-                  When you need medical equipment, timing matters. We pride ourselves on prompt, reliable delivery and
-                  setup service.
-                </p>
-              </div>
-            </div>
+      {/* Service area */}
+      <section aria-labelledby="area-title" className="py-16 md:py-24">
+        <div className="shell grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <div>
+            <p className="eyebrow">Service area</p>
+            <h2 id="area-title" className="mt-3 text-3xl font-semibold md:text-4xl">
+              Delivering across Southern California
+            </h2>
+            <p className="mt-5 text-lg text-ink-muted">
+              We proudly serve Southern California and the surrounding metropolitan area. Our delivery team knows the
+              area well and can typically provide same-day or next-day delivery and setup.
+            </p>
+            <p className="mt-5 text-lg text-ink-muted">
+              Don&apos;t see your area listed?{" "}
+              <Link href="/contact" className="text-link">
+                Contact us
+              </Link>{" "}
+              — we may still be able to help!
+            </p>
           </div>
-        </section>
-      </div>
-    </div>
+          <div className="surface p-6 md:p-8">
+            <h3 className="text-lg font-semibold">Counties we serve</h3>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {SITE.serviceAreas.map((county) => (
+                <li key={county} className="flex items-center gap-3 rounded-xl bg-sand-50 px-4 py-3">
+                  <MapPin aria-hidden className="h-5 w-5 shrink-0 text-brand-600" />
+                  <span className="font-semibold text-navy-900">{county}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 flex items-center gap-2 text-ink-muted">
+              <Truck aria-hidden className="h-5 w-5 text-brand-600" />
+              Free delivery and setup throughout Southern California
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section aria-labelledby="values-title" className="bg-sand-50 py-16 md:py-24">
+        <div className="shell">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Our values</p>
+            <h2 id="values-title" className="mt-3 text-3xl font-semibold md:text-4xl">
+              What guides our work
+            </h2>
+            <p className="mt-4 text-lg text-ink-muted">These core values guide everything we do at OCHospitalBeds.</p>
+          </div>
+          <ul className="mt-10 grid gap-6 md:grid-cols-2">
+            {VALUES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="surface flex gap-5 p-6 md:p-7">
+                <span className="icon-chip">
+                  <Icon aria-hidden className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-xl font-semibold">{title}</h3>
+                  <p className="mt-2 text-ink-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <ContactBand />
+    </>
   )
 }

@@ -1,45 +1,47 @@
-"use client"
-
 import Link from "next/link"
-import { Home, ArrowLeft } from "lucide-react"
+import { ArrowRight, Home, Mail, Phone } from "lucide-react"
 import { SITE_CONTACT } from "@/lib/site"
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-100">
-      <div className="text-center px-4">
-        <div className="mb-8">
-          <h1 className="text-8xl md:text-9xl font-bold text-blue-200 mb-4">404</h1>
-          <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-4">Page Not Found</h2>
-          <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Sorry, we couldn't find the page you're looking for. It may have been moved or doesn't exist.
-          </p>
-        </div>
+    <section className="bg-sand-50">
+      <div className="shell flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">
+        <p className="eyebrow">Error 404</p>
+        <h1 className="mt-3 text-4xl font-semibold md:text-5xl">Page not found</h1>
+        <p className="mt-4 max-w-xl text-lg text-ink-muted">
+          Sorry, we couldn&apos;t find the page you&apos;re looking for. It may have been moved or doesn&apos;t exist.
+        </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/" className="btn-primary inline-flex items-center gap-2">
-            <Home size={20} />
-            Go Home
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/" className="btn btn-primary">
+            <Home aria-hidden className="h-5 w-5" />
+            Go to the homepage
           </Link>
-          <button onClick={() => window.history.back()} className="btn-secondary inline-flex items-center gap-2">
-            <ArrowLeft size={20} />
-            Go Back
-          </button>
+          <Link href="/products" className="btn btn-secondary">
+            Browse equipment
+            <ArrowRight aria-hidden className="h-5 w-5" />
+          </Link>
         </div>
 
-        <div className="mt-12 p-6 bg-white rounded-xl shadow-lg max-w-md mx-auto">
-          <h3 className="text-xl font-semibold text-blue-900 mb-3">Need Help?</h3>
-          <p className="text-gray-600 mb-4">If you're looking for medical equipment rentals, we're here to help.</p>
-          <div className="space-y-2">
-            <a href={SITE_CONTACT.phoneHref} className="block text-blue-600 hover:text-blue-800 font-medium">
-              Call: {SITE_CONTACT.phoneDisplay}
-            </a>
-            <a href="mailto:info@ochospitalbeds.com" className="block text-blue-600 hover:text-blue-800 font-medium">
-              Email: info@ochospitalbeds.com
-            </a>
-          </div>
+        <div className="surface mt-12 w-full max-w-md p-6 text-left">
+          <h2 className="text-lg font-semibold">Need help?</h2>
+          <p className="mt-1 text-ink-muted">If you&apos;re looking for medical equipment rentals, we&apos;re here to help.</p>
+          <ul className="mt-4 space-y-2">
+            <li>
+              <a href={SITE_CONTACT.phoneHref} className="text-link inline-flex items-center gap-2">
+                <Phone aria-hidden className="h-4 w-4" />
+                Call {SITE_CONTACT.phoneDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={SITE_CONTACT.emailHref} className="text-link inline-flex items-center gap-2 break-all">
+                <Mail aria-hidden className="h-4 w-4" />
+                {SITE_CONTACT.email}
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

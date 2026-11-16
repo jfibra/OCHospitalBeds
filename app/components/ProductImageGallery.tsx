@@ -1,117 +1,105 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react"
 import ImageZoom from "./ImageZoom"
-
-interface ProductImage {
-  src: string
-  alt: string
-  caption?: string
-}
+import type { ProductImage } from "@/lib/products"
 
 interface ProductImageGalleryProps {
   images: ProductImage[]
   productName: string
+  sizes?: string
 }
 
-export default function ProductImageGallery({ images, productName }: ProductImageGalleryProps) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
+// On touch screens the arrows are always visible; with a mouse they appear on hover or keyboard focus.
+const arrowClass =
+  "absolute top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-navy-900 shadow-md ring-1 ring-sand-200 transition-opacity hover:bg-white pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100"
+
+export default function ProductImageGallery({
+  images,
+  productName,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 400px",
+}: ProductImageGalleryProps) {
+  const [index, setIndex] = useState(0)
   const [isZoomOpen, setIsZoomOpen] = useState(false)
+  const touchStartX = useRef<number | null>(null)
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length)
-  }
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length)
-  }
-
-  const currentImage = images[currentImageIndex] || images[0]
+  const count = images.length
+  const current = images[index] ?? images[0]
+  const go = (delta: number) => setIndex((i) => (i + delta + count) % count)
 
   return (
-    <div className="relative">
-      {/* Main Image Container - Square Aspect Ratio */}
-      <div className="relative aspect-square bg-gray-100 rounded-t-2xl overflow-hidden group">
-        <Image
-          src={currentImage.src || "/placeholder.svg"}
-          alt={currentImage.alt}
-          fill
-          className={`transition-transform duration-300 group-hover:scale-105 ${
-            productName.includes("Bundle") ? "object-contain" : "object-cover"
-          }`}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
+    <div>
+      <div
+        className="group relative aspect-[4/3] overflow-hidden bg-white"
+        onTouchStart={(event) => {
+          touchStartX.current = event.touches[0].clientX
+        }}
+        onTouchEnd={(event) => {
+          if (touchStartX.current === null || count < 2) return
+          const deltaX = event.changedTouches[0].clientX - touchStartX.current
+          if (Math.abs(deltaX) > 40) go(deltaX < 0 ? 1 : -1)
+          touchStartX.current = null
+        }}
+      >
+        <Image src={current.src} alt={current.alt} fill sizes={sizes} className="object-contain p-4 sm:p-6" />
 
-        {/* Image Caption on Hover */}
-        {currentImage.caption && (
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <p className="text-white text-sm font-medium">{currentImage.caption}</p>
-          </div>
-        )}
-
-        {/* Zoom Button */}
         <button
+          type="button"
           onClick={() => setIsZoomOpen(true)}
-          className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
-          aria-label="Zoom image"
+          className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-navy-900 shadow-md ring-1 ring-sand-200 hover:bg-white"
+          aria-label={`View larger photos of ${productName}`}
         >
-          <ZoomIn className="h-5 w-5" />
+          <Expand aria-hidden className="h-5 w-5" />
         </button>
 
-        {/* Navigation Arrows - Only show if multiple images */}
-        {images.length > 1 && (
+        {count > 1 && (
           <>
-            <button
-              onClick={prevImage}
-              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
-              aria-label="Previous image"
-            >
-              <ChevronLeft className="h-5 w-5" />
+            <button type="button" onClick={() => go(-1)} className={`${arrowClass} left-3`} aria-label="Previous photo">
+              <ChevronLeft aria-hidden className="h-5 w-5" />
             </button>
-            <button
-              onClick={nextImage}
-              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
-              aria-label="Next image"
-            >
-              <ChevronRight className="h-5 w-5" />
+            <button type="button" onClick={() => go(1)} className={`${arrowClass} right-3`} aria-label="Next photo">
+              <ChevronRight aria-hidden className="h-5 w-5" />
             </button>
+            <p
+              aria-live="polite"
+              className="absolute bottom-3 left-3 rounded-full bg-navy-900/80 px-2.5 py-1 text-xs font-semibold text-white"
+            >
+              <span className="sr-only">Photo </span>
+              {index + 1} / {count}
+            </p>
           </>
-        )}
-
-        {/* Image Counter */}
-        {images.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-            {currentImageIndex + 1} / {images.length}
-          </div>
         )}
       </div>
 
-      {/* Thumbnail Navigation - Only show if multiple images */}
-      {images.length > 1 && (
-        <div className="flex gap-2 p-4 bg-gray-50 rounded-b-2xl overflow-x-auto">
-          {images.map((image, index) => (
+      {count > 1 && (
+        <div
+          role="group"
+          aria-label={`${productName} photos`}
+          className="flex gap-2 overflow-x-auto border-t border-sand-200 px-4 py-3"
+        >
+          {images.map((image, i) => (
             <button
-              key={index}
-              onClick={() => setCurrentImageIndex(index)}
-              className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
-                index === currentImageIndex
-                  ? "border-blue-500 ring-2 ring-blue-200"
-                  : "border-gray-200 hover:border-gray-300"
+              key={`${image.src}-${i}`}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Show photo ${i + 1}: ${image.alt}`}
+              aria-current={i === index ? "true" : undefined}
+              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-white transition-colors ${
+                i === index ? "border-brand-600 ring-2 ring-brand-200" : "border-sand-200 hover:border-sand-300"
               }`}
             >
-              <Image src={image.src || "/placeholder.svg"} alt={image.alt} fill className="object-cover" sizes="64px" />
+              <Image src={image.src} alt="" fill sizes="56px" className="object-contain p-1" />
             </button>
           ))}
         </div>
       )}
 
-      {/* Image Zoom Modal */}
       {isZoomOpen && (
         <ImageZoom
           images={images}
-          initialIndex={currentImageIndex}
+          initialIndex={index}
           productName={productName}
           onClose={() => setIsZoomOpen(false)}
         />

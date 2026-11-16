@@ -1,820 +1,319 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import Link from "next/link"
-import { Search, Grid, List, Filter, X } from "lucide-react"
-import ProductContactOptions from "../components/ProductContactOptions"
-import ProductImageGallery from "../components/ProductImageGallery"
-import { SITE_CONTACT } from "@/lib/site"
+import { useMemo, useState } from "react"
+import { Search, ShieldCheck, Sparkles, Truck, X } from "lucide-react"
+import ProductCard from "../components/ProductCard"
+import ContactBand from "../components/ContactBand"
+import { bundles, formatPrice, visibleCategories, type ProductCategory } from "@/lib/products"
 
-const products = [
-  {
-    id: "hospital-bed-bundles",
-    category: "Complete Care Bundles",
-    featured: true,
-    items: [
-      {
-        id: "comfio-bundle",
-        name: "Comfio Home Care Bundle",
-        description:
-          "Complete home care solution with the Evenda Comfio bed designed to blend seamlessly into your home environment. Perfect for long-term care and recovery with everything you need.",
-        price: 450,
-        isBundle: true,
-        keywords: ["home care", "comfio", "bundle", "bed", "mattress", "table", "wood finish", "evenda"],
-        specifications: {
-          bedSize: '36" Wide x 80" Long',
-          maxWeight: "350 lbs",
-        },
-        images: [
-          {
-            src: "/comfio-bundle-offer-primary.png",
-            alt: "Comfio Home Care Bundle Offer",
-            caption: "Complete bundle package with special offer",
-          },
-          { src: "/evenda-bed-main.jpg", alt: "Evenda Comfio bed with mattress", caption: "Evenda Comfio bed setup" },
-          { src: "/evenda-bed-angle.jpg", alt: "Evenda Comfio side view", caption: "Side view showing controls" },
-          {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief mattress",
-            caption: "Medical-grade dual-layer mattress",
-          },
-          {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table",
-            caption: "Height adjustable overbed table",
-          },
-        ],
-        features: [
-          "Evenda Comfio Home Care Bed with wood finish",
-          "Dual-Layer Pressure Relief Mattress included",
-          "Adjustable Overbed Table included",
-          "Simplified hand control for easy operation",
-          "Home-friendly design that blends with decor",
-          "Free delivery, setup, and 24/7 support",
-        ],
-      },
-      {
-        id: "professional-bundle",
-        name: "Professional Care Bundle",
-        description:
-          "Advanced hospital care solution with cutting-edge technology including iBed Awareness system and precision side rails. Complete package for maximum safety and comfort.",
-        price: 600,
-        isBundle: true,
-        keywords: ["professional", "hospital", "bundle", "ibed", "awareness", "stryker", "advanced", "clinical"],
-        specifications: {
-          bedSize: '36" Wide x 84" Long',
-          maxWeight: "450 lbs",
-        },
-        images: [
-          {
-            src: "/professional-bundle-primary-new.png",
-            alt: "Professional hospital bed rental bundle with mattress and bedside accessories",
-            caption: "Complete professional bundle for advanced home care",
-          },
-          {
-            src: "/professional-hospital-bed-main.png",
-            alt: "Professional hospital bed rental with pressure relief mattress",
-            caption: "Advanced hospital bed setup",
-          },
-          {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief mattress",
-            caption: "Medical-grade dual-layer mattress",
-          },
-          {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table rental for hospital bed setup",
-            caption: "Height adjustable overbed table",
-          },
-        ],
-        features: [
-          "Professional Hospital Bed with iBed Awareness",
-          "Dual-Layer Pressure Relief Mattress included",
-          "Adjustable Overbed Table included",
-          "Precision side rails with intermediate positions",
-          "Advanced patient monitoring system",
-          "Free delivery, setup, and 24/7 priority support",
-        ],
-      },
-    ],
-  },
-  {
-    id: "hospital-beds",
-    category: "Hospital Beds",
-    hidden: true, // Hide this category
-    items: [
-      {
-        id: "evenda-comfio",
-        name: "Evenda Comfio Home Care Bed",
-        description:
-          "Designed for home care with a warm wood finish that blends seamlessly into your home environment. Perfect for long-term care and recovery.",
-        price: 275,
-        bundleId: "comfio-bundle",
-        keywords: ["evenda", "comfio", "home care", "bed", "wood finish", "quiet", "operation"],
-        specifications: {
-          bedSize: '36" Wide x 80" Long',
-          maxWeight: "350 lbs",
-        },
-        images: [
-          { src: "/evenda-bed-main.jpg", alt: "Evenda Comfio home care hospital bed rental", caption: "Wood-finished home care bed frame" },
-          { src: "/evenda-bed-angle.jpg", alt: "Evenda Comfio side view", caption: "Side view showing controls" },
-          { src: "/evenda-remote.jpg", alt: "Evenda hospital bed remote control for home care", caption: "Easy-to-use remote control" },
-        ],
-        features: [
-          "Simplified hand control for easy operation",
-          "Compatible with AtmosAir Velaris mattress system",
-          "Under bed clearance for lifting aids",
-          "Home-friendly wood finish design",
-          "Quiet operation for peaceful rest",
-        ],
-      },
-      {
-        id: "stryker-hospital-bed",
-        name: "Professional Hospital Bed",
-        description:
-          "Premium hospital bed with cutting-edge technology including iBed Awareness system and precision side rails for maximum safety and comfort.",
-        price: 425,
-        bundleId: "professional-bundle",
-        keywords: ["stryker", "professional", "hospital", "bed", "ibed", "awareness", "precision", "rails"],
-        specifications: {
-          bedSize: '36" Wide x 84" Long',
-          maxWeight: "450 lbs",
-        },
-        images: [
-          {
-            src: "/professional-hospital-bed-main.png",
-            alt: "Professional hospital bed rental frame for home recovery",
-            caption: "Medical-grade hospital bed frame",
-          },
-          { src: "/stryker-hospital-bed.jpg", alt: "Stryker-style hospital bed rental for home care", caption: "Advanced Stryker hospital bed" },
-          {
-            src: "/ibed-awareness-panel.jpg",
-            alt: "iBed Awareness control panel for professional hospital bed",
-            caption: "iBed Awareness monitoring system",
-          },
-          {
-            src: "/precision-side-rails.jpg",
-            alt: "Hospital bed precision side rails for patient safety",
-            caption: "Precision side rails with intermediate positions",
-          },
-          { src: "/open-architecture-bed.jpg", alt: "Open architecture hospital bed platform", caption: "Open architecture platform" },
-        ],
-        features: [
-          "iBed Awareness monitoring system",
-          "Precision side rails with intermediate positions",
-          "Open architecture platform",
-          "Advanced patient monitoring",
-          "Professional clinical features",
-        ],
-      },
-    ],
-  },
-  {
-    id: "mattresses",
-    category: "Medical Mattresses",
-    items: [
-      {
-        id: "pressure-relief-mattress",
-        name: "AtmosAir Velaris Pressure Relief Mattress",
-        description:
-          "Advanced alternating pressure mattress system that provides instant setup for pressure therapy without moving the patient.",
-        price: 350,
-        bundleAddon: true, // This is an add-on to bundles, not included
-        keywords: ["atmosair", "velaris", "pressure", "relief", "mattress", "alternating", "therapy"],
-        specifications: {
-          dimensions: '36" x 80" x 8"',
-          weight: "25 lbs",
-          weightCapacity: "350 lbs",
-        },
-        images: [
-          {
-            src: "/pressure-relief-mattress-main.png",
-            alt: "AtmosAir Velaris pressure relief mattress rental",
-            caption: "Advanced alternating pressure system",
-          },
-          {
-            src: "/pressure-relief-mattress-setup.png",
-            alt: "Pressure relief mattress installed in a home care setup",
-            caption: "Complete home care installation",
-          },
-          {
-            src: "/pressure-relief-mattress-detail.png",
-            alt: "Pressure relief mattress surface detail showing alternating cells",
-            caption: "Alternating pressure cells",
-          },
-        ],
-        features: [
-          "Instant alternating therapy setup",
-          "No need to move patient for installation",
-          "Advanced pressure redistribution",
-          "Quiet pump operation",
-          "Easy-to-clean antimicrobial cover",
-        ],
-      },
-      {
-        id: "dual-layer-mattress",
-        name: "Dual-Layer Pressure Relief Mattress",
-        description:
-          "The dual-layer foam construction of this mattress is specifically designed for patient comfort and pressure injury prevention. It helps reduce and redistribute weight on pressure ulcers, making it ideal when preventing further skin damage is a priority.",
-        price: 125,
-        bundleId: "comfio-bundle",
-        keywords: ["dual-layer", "foam", "mattress", "pressure", "relief", "medical", "grade", "antimicrobial"],
-        specifications: {
-          dimensions: '36" x 80" x 6"',
-          weight: "20 lbs",
-          weightCapacity: "350 lbs",
-        },
-        images: [
-          {
-            src: "/foam-mattress-main.png",
-            alt: "High-density foam medical mattress rental",
-            caption: "Medical-grade foam construction",
-          },
-          {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief foam mattress for hospital bed rental",
-            caption: "Anti-Microbial Cover Included",
-          },
-        ],
-        features: [
-          "Dual-layer foam provides effective pressure reduction",
-          "Convoluted top layer enhances comfort and airflow",
-          "Ultra-soft nylon cover offers a smooth sleep surface",
-          "Fluid-resistant cover protects against moisture and spills",
-          "Antimicrobial properties help reduce the risk of infections",
-        ],
-      },
-    ],
-  },
-  {
-    id: "accessories",
-    category: "Bed Accessories",
-    items: [
-      {
-        id: "overbed-table",
-        name: "Adjustable Overbed Table",
-        description:
-          "Height and tilt adjustable table that rolls smoothly over the bed for eating, reading, and activities.",
-        price: 65,
-        bundleId: "comfio-bundle",
-        keywords: ["overbed", "table", "adjustable", "height", "tilt", "rolling", "casters"],
-        specifications: {
-          dimensions: '30" x 15" surface',
-          weight: "22 lbs",
-          weightCapacity: "50 lbs",
-        },
-        images: [
-          {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table rental for bedside meals and reading",
-            caption: "Height and tilt adjustable design",
-          },
-        ],
-        features: [
-          "Height adjustable design",
-          "Tilting surface for comfort",
-          "Smooth-rolling casters",
-          "Easy-to-clean surface",
-          "Sturdy construction",
-        ],
-      },
-    ],
-  },
-]
+const FILTERS = [
+  { value: "all", label: "All equipment" },
+  { value: "hospital-bed-bundles", label: "Care bundles" },
+  { value: "mattresses", label: "Mattresses" },
+  { value: "accessories", label: "Accessories" },
+] as const
 
-function BundleIncludedButton({ bundleId }: { bundleId: string }) {
-  const handleClick = () => {
-    const element = document.getElementById(bundleId)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" })
-    }
+type FilterValue = (typeof FILTERS)[number]["value"]
+
+const CATEGORY_INTROS: Record<string, string> = {
+  "hospital-bed-bundles": "Best value — everything you need in one package.",
+}
+
+function itemCount(categories: ProductCategory[]) {
+  return categories.reduce((total, category) => total + category.items.length, 0)
+}
+
+function matchesQuery(category: ProductCategory, query: string): ProductCategory {
+  return {
+    ...category,
+    items: category.items.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        item.keywords.some((keyword) => keyword.toLowerCase().includes(query)) ||
+        item.features.some((feature) => feature.toLowerCase().includes(query)),
+    ),
   }
-
-  return (
-    <button
-      onClick={handleClick}
-      className="inline-flex items-center px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-800 font-semibold rounded-lg transition-colors duration-200 text-sm"
-    >
-      View Bundle →
-    </button>
-  )
 }
 
-function AddToBundleButton() {
+/** Side-by-side comparison built from the bundles' own feature lists. */
+function BundleComparison() {
+  const [comfio, professional] = bundles
+  const rows: { label: string; values: [string, string] }[] = [
+    { label: "Monthly price", values: [`${formatPrice(comfio.price)}/month`, `${formatPrice(professional.price)}/month`] },
+    { label: "Bed", values: [comfio.features[0], professional.features[0]] },
+    {
+      label: "Bed size",
+      values: [comfio.specifications.bedSize ?? "", professional.specifications.bedSize ?? ""],
+    },
+    {
+      label: "Max weight",
+      values: [comfio.specifications.maxWeight ?? "", professional.specifications.maxWeight ?? ""],
+    },
+    { label: "Mattress", values: [comfio.features[1], professional.features[1]] },
+    { label: "Overbed table", values: [comfio.features[2], professional.features[2]] },
+    { label: "Highlights", values: [`${comfio.features[3]}; ${comfio.features[4]}`, `${professional.features[3]}; ${professional.features[4]}`] },
+    { label: "Service", values: [comfio.features[5], professional.features[5]] },
+  ]
+
   return (
-    <button className="inline-flex items-center px-4 py-2 bg-green-100 hover:bg-green-200 text-green-800 font-semibold rounded-lg transition-colors duration-200 text-sm">
-      Add to Bundle +
-    </button>
-  )
-}
-
-function GridProductContactOptions({ productName, productId }: { productName: string; productId: string }) {
-  const encodedProductName = encodeURIComponent(productName)
-
-  return (
-    <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl p-4 mt-6">
-      <h4 className="text-lg font-semibold text-blue-900 mb-3 text-center">Interested in {productName}?</h4>
-      <div className="space-y-2">
-        <Link
-          href={`/contact?type=call&product=${encodedProductName}&productId=${productId}`}
-          className="w-full flex items-center justify-center gap-2 bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-300 rounded-lg p-3 transition-all duration-200 group"
-        >
-          <span className="font-medium text-blue-800 group-hover:text-blue-900">📞 Schedule Call</span>
-        </Link>
-
-        <Link
-          href={`/contact?type=video&product=${encodedProductName}&productId=${productId}`}
-          className="w-full flex items-center justify-center gap-2 bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-300 rounded-lg p-3 transition-all duration-200 group"
-        >
-          <span className="font-medium text-blue-800 group-hover:text-blue-900">📹 Video Call</span>
-        </Link>
-
-        <Link
-          href={`/contact?type=email&product=${encodedProductName}&productId=${productId}`}
-          className="w-full flex items-center justify-center gap-2 bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-300 rounded-lg p-3 transition-all duration-200 group"
-        >
-          <span className="font-medium text-blue-800 group-hover:text-blue-900">✉️ Email Us</span>
-        </Link>
+    <div className="surface mt-8 overflow-hidden">
+      <div className="border-b border-sand-200 px-5 py-4 sm:px-6">
+        <h3 className="text-lg font-semibold">Compare the bundles</h3>
       </div>
-    </div>
-  )
-}
-
-function ProductCard({ item, category, viewMode }: { item: any; category: any; viewMode: "grid" | "list" }) {
-  if (viewMode === "list") {
-    return (
-      <div
-        id={item.id}
-        className={`relative bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 ${
-          category.featured ? "ring-2 ring-blue-200" : ""
-        }`}
-      >
-        {/* Bundle Ribbon - Horizontal from left to right */}
-        {item.isBundle && (
-          <div className="absolute top-0 left-0 right-0 z-10">
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2 text-sm font-bold text-center shadow-lg">
-              BUNDLE DEAL
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col lg:flex-row">
-          {/* Image Section */}
-          <div className="lg:w-1/3 flex-shrink-0">
-            <ProductImageGallery
-              images={item.images || [{ src: item.image || "/placeholder.svg", alt: item.name }]}
-              productName={item.name}
-            />
-          </div>
-
-          {/* Content Section */}
-          <div className={`lg:w-2/3 p-6 ${item.isBundle ? "pt-12" : ""}`}>
-            {/* Product Name - Full Width */}
-            <div className="mb-4">
-              <h3 className="text-2xl font-bold text-blue-900 mb-2">{item.name}</h3>
-
-              {/* Price and Status Tags - Full Width Below Name */}
-              <div className="flex flex-wrap gap-2">
-                {item.bundleAddon ? (
-                  // Bundle Add-on Tags
-                  <>
-                    <span className="inline-flex items-center px-3 py-1 bg-orange-100 text-orange-800 text-sm font-semibold rounded-full">
-                      ${item.price} additional/month
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full">
-                      Add to Bundle +
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                      Bundle Add-on
-                    </span>
-                  </>
-                ) : item.bundleId ? (
-                  // Included in Bundle Tags
-                  <>
-                    <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">
-                      Included in Bundle
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                      Individual: ${item.price}/month
-                    </span>
-                  </>
-                ) : typeof item.price === "number" ? (
-                  // Regular Pricing Tags
-                  <>
-                    <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full">
-                      ${item.price}/month
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                      Rental Price
-                    </span>
-                  </>
-                ) : null}
-              </div>
-            </div>
-
-            <p className="text-lg text-gray-600 mb-6 leading-relaxed">{item.description}</p>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Specifications */}
-              <div className="p-4 bg-blue-50 rounded-lg">
-                <h4 className="font-semibold text-blue-800 mb-3 text-lg">Specifications:</h4>
-                <div className="space-y-2 text-sm">
-                  {item.specifications.bedSize && (
-                    <div>
-                      <span className="font-medium text-gray-700">Bed Size:</span>
-                      <span className="ml-2 text-gray-600">{item.specifications.bedSize}</span>
-                    </div>
-                  )}
-                  {item.specifications.maxWeight && (
-                    <div>
-                      <span className="font-medium text-gray-700">Max Weight:</span>
-                      <span className="ml-2 text-gray-600">{item.specifications.maxWeight}</span>
-                    </div>
-                  )}
-                  {item.specifications.dimensions && (
-                    <div>
-                      <span className="font-medium text-gray-700">Dimensions:</span>
-                      <span className="ml-2 text-gray-600">{item.specifications.dimensions}</span>
-                    </div>
-                  )}
-                  {item.specifications.weight && (
-                    <div>
-                      <span className="font-medium text-gray-700">Weight:</span>
-                      <span className="ml-2 text-gray-600">{item.specifications.weight}</span>
-                    </div>
-                  )}
-                  {item.specifications.weightCapacity && (
-                    <div>
-                      <span className="font-medium text-gray-700">Weight Capacity:</span>
-                      <span className="ml-2 text-gray-600">{item.specifications.weightCapacity}</span>
-                    </div>
-                  )}
+      {/* Phones: one block per feature, bundles side by side */}
+      <dl className="divide-y divide-sand-200 sm:hidden">
+        {rows.map((row) => (
+          <div key={row.label} className="px-5 py-4">
+            <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{row.label}</dt>
+            <dd className="mt-2 grid grid-cols-2 gap-4 text-[0.95rem]">
+              {row.values.map((value, i) => (
+                <div key={i}>
+                  <span className="block font-display text-xs font-semibold text-navy-900">
+                    {[comfio, professional][i].name.split(" ")[0]}
+                  </span>
+                  {value}
                 </div>
-              </div>
-
-              {/* Features */}
-              <div>
-                <h4 className="font-semibold text-blue-800 mb-3 text-lg">Key Features:</h4>
-                <ul className="space-y-2">
-                  {item.features.slice(0, 4).map((feature: string, featureIndex: number) => (
-                    <li key={featureIndex} className="text-gray-600 flex items-start">
-                      <span className="text-blue-500 mr-3 mt-1 flex-shrink-0">✓</span>
-                      <span className="text-sm">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <ProductContactOptions productName={item.name} productId={item.id} />
-            </div>
+              ))}
+            </dd>
           </div>
-        </div>
-      </div>
-    )
-  }
+        ))}
+      </dl>
 
-  // Grid view - Normal readable sizes
-  return (
-    <div
-      id={item.id}
-      className={`relative bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 ${
-        category.featured ? "ring-2 ring-blue-200" : ""
-      }`}
-    >
-      {/* Bundle Ribbon - Horizontal from left to right */}
-      {item.isBundle && (
-        <div className="absolute top-0 left-0 right-0 z-10">
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2 text-sm font-bold text-center shadow-lg">
-            BUNDLE DEAL
-          </div>
-        </div>
-      )}
-
-      <ProductImageGallery
-        images={item.images || [{ src: item.image || "/placeholder.svg", alt: item.name }]}
-        productName={item.name}
-      />
-
-      <div className={`p-6 ${item.isBundle ? "pt-8" : ""}`}>
-        {/* Product Name - Full Width */}
-        <div className="mb-4">
-          <h3 className="text-2xl font-bold text-blue-900 mb-2">{item.name}</h3>
-
-          {/* Price and Status Tags - Full Width Below Name */}
-          <div className="flex flex-wrap gap-2">
-            {item.bundleAddon ? (
-              // Bundle Add-on Tags
-              <>
-                <span className="inline-flex items-center px-3 py-1 bg-orange-100 text-orange-800 text-sm font-semibold rounded-full">
-                  ${item.price} additional/month
-                </span>
-                <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full">
-                  Add to Bundle +
-                </span>
-                <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                  Bundle Add-on
-                </span>
-              </>
-            ) : item.bundleId ? (
-              // Included in Bundle Tags
-              <>
-                <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">
-                  Included in Bundle
-                </span>
-                <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                  Individual: ${item.price}/month
-                </span>
-              </>
-            ) : typeof item.price === "number" ? (
-              // Regular Pricing Tags
-              <>
-                <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full">
-                  ${item.price}/month
-                </span>
-                <span className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-                  Rental Price
-                </span>
-              </>
-            ) : null}
-          </div>
-        </div>
-
-        <p className="text-lg text-gray-600 mb-6 leading-relaxed">{item.description}</p>
-
-        {/* Specifications */}
-        <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-          <h4 className="font-semibold text-blue-800 mb-3 text-lg">Specifications:</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            {item.specifications.bedSize && (
-              <div>
-                <span className="font-medium text-gray-700">Bed Size:</span>
-                <span className="ml-2 text-gray-600">{item.specifications.bedSize}</span>
-              </div>
-            )}
-            {item.specifications.maxWeight && (
-              <div>
-                <span className="font-medium text-gray-700">Max Weight:</span>
-                <span className="ml-2 text-gray-600">{item.specifications.maxWeight}</span>
-              </div>
-            )}
-            {item.specifications.dimensions && (
-              <div>
-                <span className="font-medium text-gray-700">Dimensions:</span>
-                <span className="ml-2 text-gray-600">{item.specifications.dimensions}</span>
-              </div>
-            )}
-            {item.specifications.weight && (
-              <div>
-                <span className="font-medium text-gray-700">Weight:</span>
-                <span className="ml-2 text-gray-600">{item.specifications.weight}</span>
-              </div>
-            )}
-            {item.specifications.weightCapacity && (
-              <div>
-                <span className="font-medium text-gray-700">Weight Capacity:</span>
-                <span className="ml-2 text-gray-600">{item.specifications.weightCapacity}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <h4 className="font-semibold text-blue-800 mb-3 text-lg">Key Features:</h4>
-          <ul className="space-y-2">
-            {item.features.map((feature: string, featureIndex: number) => (
-              <li key={featureIndex} className="text-gray-600 flex items-start">
-                <span className="text-blue-500 mr-3 mt-1 flex-shrink-0">✓</span>
-                <span>{feature}</span>
-              </li>
+      <div className="hidden overflow-x-auto sm:block">
+        <table className="w-full text-left text-[0.95rem]">
+          <thead className="bg-sand-50">
+            <tr>
+              <th scope="col" className="w-[28%] px-5 py-3 font-display text-sm font-semibold text-ink-muted sm:px-6">
+                <span className="sr-only">Feature</span>
+              </th>
+              <th scope="col" className="px-4 py-3 font-display font-semibold text-navy-900">
+                {comfio.name}
+              </th>
+              <th scope="col" className="px-4 py-3 font-display font-semibold text-navy-900">
+                {professional.name}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label} className="border-t border-sand-200 align-top">
+                <th scope="row" className="px-5 py-3 font-semibold text-ink-muted sm:px-6">
+                  {row.label}
+                </th>
+                {row.values.map((value, i) => (
+                  <td key={i} className="px-4 py-3 text-ink">
+                    {value}
+                  </td>
+                ))}
+              </tr>
             ))}
-          </ul>
-        </div>
-
-        <GridProductContactOptions productName={item.name} productId={item.id} />
+          </tbody>
+        </table>
       </div>
     </div>
   )
 }
 
 export default function ProductsClientPage() {
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
-  const [selectedCategory, setSelectedCategory] = useState<string>("all")
-  const [searchQuery, setSearchQuery] = useState<string>("")
+  const [selectedCategory, setSelectedCategory] = useState<FilterValue>("all")
+  const [searchQuery, setSearchQuery] = useState("")
 
-  // Get all categories for dropdown (excluding hidden ones)
-  const categories = [
-    { value: "all", label: "All Products" },
-    { value: "hospital-bed-bundles", label: "Complete Care Bundles" },
-    // { value: "hospital-beds", label: "Hospital Beds" }, // Hidden
-    { value: "mattresses", label: "Medical Mattresses" },
-    { value: "accessories", label: "Bed Accessories" },
-  ]
+  const query = searchQuery.trim().toLowerCase()
 
-  // Filter products based on search and category (excluding hidden categories)
-  const filteredProducts = useMemo(() => {
-    let filtered = products.filter((category) => !category.hidden) // Filter out hidden categories
-
-    // Filter by category
+  const filteredCategories = useMemo(() => {
+    let filtered = visibleCategories
     if (selectedCategory !== "all") {
       filtered = filtered.filter((category) => category.id === selectedCategory)
     }
-
-    // Filter by search query
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase()
-      filtered = filtered
-        .map((category) => ({
-          ...category,
-          items: category.items.filter(
-            (item) =>
-              item.name.toLowerCase().includes(query) ||
-              item.description.toLowerCase().includes(query) ||
-              item.keywords?.some((keyword) => keyword.toLowerCase().includes(query)) ||
-              item.features.some((feature) => feature.toLowerCase().includes(query)),
-          ),
-        }))
-        .filter((category) => category.items.length > 0)
+    if (query) {
+      filtered = filtered.map((category) => matchesQuery(category, query)).filter((c) => c.items.length > 0)
     }
-
     return filtered
-  }, [selectedCategory, searchQuery])
+  }, [selectedCategory, query])
+
+  const countFor = (value: FilterValue) =>
+    itemCount(value === "all" ? visibleCategories : visibleCategories.filter((c) => c.id === value))
+
+  const resultCount = itemCount(filteredCategories)
+  const hasActiveFilters = selectedCategory !== "all" || query !== ""
 
   const resetFilters = () => {
     setSelectedCategory("all")
     setSearchQuery("")
-    setViewMode("grid")
   }
 
-  const hasActiveFilters = selectedCategory !== "all" || searchQuery.trim() !== ""
+  const showBundles = () => {
+    resetFilters()
+    // Wait for the filtered list to re-render, then jump to the bundles.
+    setTimeout(() => document.getElementById("hospital-bed-bundles")?.scrollIntoView({ block: "start" }), 0)
+  }
 
   return (
-    <div className="py-12 bg-gradient-to-b from-white to-blue-50">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-6">Our Medical Equipment</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+    <>
+      {/* Page header */}
+      <section className="border-b border-sand-200 bg-sand-50">
+        <div className="shell py-10 md:py-14">
+          <p className="eyebrow">Equipment</p>
+          <h1 className="mt-3 text-4xl font-semibold md:text-5xl">Our medical equipment</h1>
+          <p className="mt-4 max-w-2xl text-lg text-ink-muted">
             Quality hospital beds and medical equipment rentals for your home care needs. All equipment is
             professionally cleaned and maintained.
           </p>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-navy-900">
+            <li className="flex items-center gap-2">
+              <Truck aria-hidden className="h-4 w-4 text-brand-600" />
+              Free delivery &amp; setup
+            </li>
+            <li className="flex items-center gap-2">
+              <Sparkles aria-hidden className="h-4 w-4 text-brand-600" />
+              Cleaned &amp; sanitized before each rental
+            </li>
+            <li className="flex items-center gap-2">
+              <ShieldCheck aria-hidden className="h-4 w-4 text-brand-600" />
+              Monthly rental pricing
+            </li>
+          </ul>
         </div>
+      </section>
 
-        {/* Filter Section */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-12">
-          <div className="flex items-center gap-4 mb-6">
-            <Filter className="h-6 w-6 text-blue-600" />
-            <h2 className="text-2xl font-bold text-blue-900">Filter Products</h2>
-            {hasActiveFilters && (
+      {/* Filters: sticky below the header on larger screens */}
+      <div className="z-30 border-b border-sand-200 bg-white/95 backdrop-blur md:sticky md:top-20">
+        <div className="shell flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 md:pb-0"
+          >
+            {FILTERS.map((filter) => {
+              const active = selectedCategory === filter.value
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => setSelectedCategory(filter.value)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 font-display text-[0.95rem] font-medium transition-colors ${
+                    active
+                      ? "border-navy-900 bg-navy-900 text-white"
+                      : "border-sand-300 bg-white text-navy-900 hover:border-navy-700"
+                  }`}
+                >
+                  {filter.label}
+                  <span
+                    className={`rounded-full px-2 text-xs font-semibold ${active ? "bg-white/15 text-white" : "bg-sand-100 text-ink-muted"}`}
+                  >
+                    {countFor(filter.value)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="relative md:w-80">
+            <label htmlFor="product-search" className="sr-only">
+              Search equipment
+            </label>
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-ink-muted" />
+            <input
+              id="product-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search equipment…"
+              className="field-input rounded-full pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
               <button
-                onClick={resetFilters}
-                className="ml-auto flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors duration-200"
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-sand-100 hover:text-navy-900"
+                aria-label="Clear search"
               >
-                <X className="h-4 w-4" />
-                Reset Filters
+                <X aria-hidden className="h-4 w-4" />
               </button>
             )}
           </div>
+        </div>
+      </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* View Mode Toggle - Hidden on mobile */}
-            <div className="hidden md:block">
-              <label className="block text-sm font-semibold text-gray-700 mb-3">View Mode</label>
-              <div className="flex bg-gray-100 rounded-lg p-1">
-                <button
-                  onClick={() => setViewMode("grid")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-colors duration-200 ${
-                    viewMode === "grid" ? "bg-blue-600 text-white shadow-md" : "text-gray-600 hover:text-gray-800"
-                  }`}
-                >
-                  <Grid className="h-5 w-5" />
-                  Grid
-                </button>
-                <button
-                  onClick={() => setViewMode("list")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md transition-colors duration-200 ${
-                    viewMode === "list" ? "bg-blue-600 text-white shadow-md" : "text-gray-600 hover:text-gray-800"
-                  }`}
-                >
-                  <List className="h-5 w-5" />
-                  List
-                </button>
-              </div>
-            </div>
-
-            {/* Category Dropdown */}
-            <div className="md:col-span-1">
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Category</label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full py-3 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900"
-              >
-                {categories.map((category) => (
-                  <option key={category.value} value={category.value}>
-                    {category.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Search Input */}
-            <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Search Products</label>
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search by name, features, or keywords..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-3 pl-12 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900"
-                />
-              </div>
-            </div>
-          </div>
+      <div className="shell py-10 md:py-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-ink-muted">
+            {hasActiveFilters ? (
+              <>
+                {resultCount} {resultCount === 1 ? "item" : "items"} found
+                {query && (
+                  <>
+                    {" "}
+                    for <span className="font-semibold text-navy-900">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                  </>
+                )}
+              </>
+            ) : (
+              <>Showing all {resultCount} items</>
+            )}
+          </p>
+          {hasActiveFilters && (
+            <button type="button" onClick={resetFilters} className="text-link text-[0.95rem]">
+              Clear filters
+            </button>
+          )}
         </div>
 
-        {/* Results Summary */}
-        {hasActiveFilters && (
-          <div className="mb-8 p-4 bg-blue-50 rounded-lg">
-            <p className="text-blue-800">
-              {filteredProducts.reduce((total, category) => total + category.items.length, 0)} product(s) found
-              {selectedCategory !== "all" && (
-                <span> in {categories.find((c) => c.value === selectedCategory)?.label}</span>
-              )}
-              {searchQuery.trim() && <span> matching "{searchQuery}"</span>}
-            </p>
-          </div>
-        )}
-
-        {/* Product Categories */}
-        {filteredProducts.length > 0 ? (
-          filteredProducts.map((category) => (
-            <section key={category.id} id={category.id} className="mb-20">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-4 relative inline-block">
-                  {category.category}
-                  <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-24 h-1 bg-gradient-to-r from-blue-400 to-sky-400 rounded-full"></div>
-                </h2>
-                {category.featured && (
-                  <p className="text-lg text-blue-600 font-semibold mt-4">
-                    🎯 Best Value - Everything You Need in One Package
-                  </p>
-                )}
+        {filteredCategories.length > 0 ? (
+          filteredCategories.map((category) => (
+            <section
+              key={category.id}
+              id={category.id}
+              aria-labelledby={`${category.id}-title`}
+              className="mt-10 scroll-mt-20 md:mt-14"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-2 border-b border-sand-200 pb-4">
+                <div>
+                  <h2 id={`${category.id}-title`} className="text-2xl font-semibold md:text-3xl">
+                    {category.category}
+                  </h2>
+                  {CATEGORY_INTROS[category.id] && (
+                    <p className="mt-1 text-ink-muted">{CATEGORY_INTROS[category.id]}</p>
+                  )}
+                </div>
+                <p className="text-sm font-semibold text-ink-muted">
+                  {category.items.length} {category.items.length === 1 ? "item" : "items"}
+                </p>
               </div>
 
               <div
-                className={
-                  viewMode === "list"
-                    ? "space-y-8"
-                    : `grid gap-8 ${category.featured ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1 xl:grid-cols-3"}`
-                }
+                className={`mt-6 grid gap-6 ${
+                  category.featured || category.items.length < 3 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3"
+                }`}
               >
-                {category.items.map((item, index) => (
-                  <ProductCard key={index} item={item} category={category} viewMode={viewMode} />
+                {category.items.map((item) => (
+                  <ProductCard key={item.id} product={item} onShowBundles={showBundles} />
                 ))}
               </div>
+
+              {category.id === "hospital-bed-bundles" && category.items.length === bundles.length && (
+                <BundleComparison />
+              )}
             </section>
           ))
         ) : (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-2xl font-bold text-gray-600 mb-2">No products found</h3>
-            <p className="text-gray-500 mb-6">Try adjusting your search terms or filters</p>
-            <button
-              onClick={resetFilters}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-            >
-              Reset Filters
+          <div className="surface mt-10 px-6 py-14 text-center">
+            <Search aria-hidden className="mx-auto h-10 w-10 text-ink-muted" />
+            <h2 className="mt-4 text-2xl font-semibold">No equipment found</h2>
+            <p className="mt-2 text-ink-muted">Try a different search term or category.</p>
+            <button type="button" onClick={resetFilters} className="btn btn-primary mt-6">
+              Show all equipment
             </button>
           </div>
         )}
-
-        {/* Enhanced CTA Section */}
-        <section className="bg-gradient-to-r from-blue-600 to-sky-600 rounded-3xl p-8 md:p-12 text-center text-white shadow-2xl">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Need Help Choosing the Right Equipment?</h2>
-          <p className="text-xl mb-8 max-w-3xl mx-auto leading-relaxed opacity-90">
-            Our experienced team understands that every patient&apos;s needs are unique. We&apos;ll help you select the perfect
-            equipment and ensure proper setup in your home.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/contact"
-              className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-4 px-8 rounded-xl text-lg transition-colors duration-200 shadow-lg"
-            >
-              Get Free Consultation
-            </Link>
-            <a
-              href={SITE_CONTACT.phoneHref}
-              className="bg-transparent border-2 border-white text-white hover:bg-white hover:text-blue-600 font-semibold py-4 px-8 rounded-xl text-lg transition-colors duration-200"
-            >
-              Call {SITE_CONTACT.phoneDisplay}
-            </a>
-          </div>
-        </section>
       </div>
-    </div>
+
+      <ContactBand
+        title="Need help choosing the right equipment?"
+        description="Our experienced team understands that every patient's needs are unique. We'll help you select the perfect equipment and ensure proper setup in your home."
+      />
+    </>
   )
 }

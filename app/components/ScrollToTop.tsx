@@ -1,42 +1,29 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 import { ArrowUp } from "lucide-react"
 
 export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.pageYOffset > 300) {
-        setIsVisible(true)
-      } else {
-        setIsVisible(false)
-      }
-    }
-
-    window.addEventListener("scroll", toggleVisibility)
+    const toggleVisibility = () => setIsVisible(window.scrollY > 600)
+    window.addEventListener("scroll", toggleVisibility, { passive: true })
     return () => window.removeEventListener("scroll", toggleVisibility)
   }, [])
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    })
-  }
+  if (!isVisible) return null
 
   return (
-    <>
-      {isVisible && (
-        <button
-          onClick={scrollToTop}
-          className="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-lg transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-blue-300"
-          aria-label="Scroll to top"
-        >
-          <ArrowUp size={24} />
-        </button>
-      )}
-    </>
+    <button
+      type="button"
+      // Uses the page's CSS scroll-behavior, so it jumps instantly for reduced-motion users.
+      onClick={() => window.scrollTo({ top: 0 })}
+      // Hidden on phones, where it would cover content next to the call bar.
+      className="fixed right-8 bottom-8 z-40 hidden h-12 w-12 items-center justify-center rounded-full border border-sand-300 bg-white text-navy-900 shadow-lg hover:bg-sand-50 md:inline-flex"
+      aria-label="Back to top"
+    >
+      <ArrowUp aria-hidden className="h-5 w-5" />
+    </button>
   )
 }
