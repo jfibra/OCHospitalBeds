@@ -1,12 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { Resend } from "resend"
+import { createMailer, getMissingMailEnv } from "@/lib/mailer"
 import { SITE_CONTACT } from "@/lib/site"
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if API key exists
-    if (!process.env.NEXT_RESEND_API_KEY) {
-      console.error("NEXT_RESEND_API_KEY environment variable is not set")
+    // Check that the SMTP settings exist
+    const missingEnv = getMissingMailEnv()
+    if (missingEnv.length > 0) {
+      console.error(`Email is not configured; missing env: ${missingEnv.join(", ")}`)
       return NextResponse.json(
         {
           error: "Email service configuration error",
@@ -15,9 +16,6 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       )
     }
-
-    // Create Resend client
-    const resend = new Resend(process.env.NEXT_RESEND_API_KEY)
 
     const body = await request.json()
     const { name, email, phone, contactMethod, message, inquiryType, product, currentUrl } = body
@@ -135,21 +133,24 @@ export async function POST(request: NextRequest) {
       </div>
     `
 
-    console.log("Attempting to send email with Resend...")
+    const { transport, from } = createMailer()
+
+    console.log("Sending contact email via SMTP...")
     console.log("Subject:", emailSubject)
-    console.log("From email: info@ochospitalbeds.com")
+    console.log("From email:", from.address)
 
-    // Send email using your verified domain
-    const { data, error } = await resend.emails.send({
-      from: "OCHospitalBeds Contact Form <info@ochospitalbeds.com>",
-      to: ["info@ochospitalbeds.com"],
-      subject: emailSubject,
-      html: emailContent,
-      replyTo: email,
-    })
-
-    if (error) {
-      console.error("Resend API error:", error)
+    let messageId: string
+    try {
+      const info = await transport.sendMail({
+        from,
+        to: SITE_CONTACT.email,
+        subject: emailSubject,
+        html: emailContent,
+        replyTo: email,
+      })
+      messageId = info.messageId
+    } catch (error) {
+      console.error("SMTP send error:", error)
       return NextResponse.json(
         {
           error: "Failed to send email",
@@ -159,12 +160,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log("Email sent successfully:", data)
+    console.log("Email sent successfully:", messageId)
     return NextResponse.json(
       {
         success: true,
         message: "Thank you for contacting us! We'll get back to you within 24 hours.",
-        id: data?.id,
+        id: messageId,
       },
       { status: 200 },
     )
@@ -183,7 +184,9 @@ export async function POST(request: NextRequest) {
 // Health check endpoint
 export async function GET() {
   try {
-    if (!process.env.NEXT_RESEND_API_KEY) {
+    // Only checks that the settings exist; it doesn't log in to the SMTP
+    // server, so this public endpoint can't be used to trigger SMTP traffic.
+    if (getMissingMailEnv().length > 0) {
       return NextResponse.json({
         status: "error",
         message: "Email service not configured",

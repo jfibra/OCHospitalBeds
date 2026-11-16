@@ -1,0 +1,9 @@
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+
+# eslint-config-next's plugins (react, jsx-a11y, import) still declare eslint <=9
+# as their peer range, but lint output on ESLint 10 is identical to ESLint 9.
+peerDependencyRules:
+  allowedVersions:
+    eslint: "10"
