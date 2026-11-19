@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next"
 import { SITE } from "@/lib/site"
+import { fetchMyDailyKitSitemap } from "@/lib/mydailykit"
 
-export const revalidate = 86400
+export const revalidate = 300
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function getFallbackSitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
 
   return [
@@ -32,4 +33,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
   ]
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const remoteSitemap = await fetchMyDailyKitSitemap()
+  if (remoteSitemap && remoteSitemap.length > 0) {
+    return remoteSitemap
+  }
+
+  return getFallbackSitemap()
 }

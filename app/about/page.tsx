@@ -3,22 +3,26 @@ import Link from "next/link"
 import Image from "next/image"
 import { CalendarCheck, Heart, HeartHandshake, MapPin, Shield, ShieldCheck, Truck, Users } from "lucide-react"
 import ContactBand from "../components/ContactBand"
+import MyDailyKitJsonLd from "../components/MyDailyKitJsonLd"
 import { SITE } from "@/lib/site"
-import { buildPageMetadata } from "@/lib/seo"
+import { resolvePageMetadata } from "@/lib/seo"
+import { resolveSeo } from "@/lib/mydailykit"
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "About Our Hospital Bed Rental Service in Southern California",
-  description:
-    "Learn how OCHospitalBeds supports families, caregivers, and patients with hospital bed rental, delivery, setup, and home medical equipment service across Southern California.",
-  path: "/about",
-  image: "/healthcare-team.jpg",
-  keywords: [
-    "about hospital bed rental southern california",
-    "orange county medical equipment company",
-    "hospital bed delivery and setup",
-    "home care equipment team",
-  ],
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata({
+    title: "About Our Hospital Bed Rental Service in Southern California",
+    description:
+      "Learn how OCHospitalBeds supports families, caregivers, and patients with hospital bed rental, delivery, setup, and home medical equipment service across Southern California.",
+    path: "/about",
+    image: "/healthcare-team.jpg",
+    keywords: [
+      "about hospital bed rental southern california",
+      "orange county medical equipment company",
+      "hospital bed delivery and setup",
+      "home care equipment team",
+    ],
+  })
+}
 
 const QUICK_FACTS = [
   { icon: CalendarCheck, text: "Serving the community since 2020" },
@@ -67,9 +71,12 @@ const VALUES = [
   },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const seo = await resolveSeo("/about", { locale: "en" })
+
   return (
     <>
+      <MyDailyKitJsonLd structuredData={seo?.structuredData} />
       {/* Intro */}
       <section className="bg-sand-50">
         <div className="shell grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">

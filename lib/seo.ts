@@ -1,15 +1,24 @@
 import type { Metadata } from "next"
 import { SITE } from "@/lib/site"
+import { resolveSeo, toNextMetadata, type ResolveSeoOptions } from "@/lib/mydailykit"
 
-interface PageMetadataOptions {
+export interface PageMetadataOptions {
   title: string
   description: string
-  path: "/" | "/about" | "/contact" | "/products"
+  path: string
   image?: string
   keywords?: string[]
+  locale?: string
+  context?: Record<string, unknown>
 }
 
-export function buildPageMetadata({ title, description, path, image = "/hero-image.png", keywords = [] }: PageMetadataOptions): Metadata {
+export function buildPageMetadata({
+  title,
+  description,
+  path,
+  image = "/hero-image.png",
+  keywords = [],
+}: PageMetadataOptions): Metadata {
   const url = path === "/" ? SITE.url : `${SITE.url}${path}`
 
   return {
@@ -42,4 +51,14 @@ export function buildPageMetadata({ title, description, path, image = "/hero-ima
       images: [image],
     },
   }
+}
+
+export async function resolvePageMetadata(options: PageMetadataOptions): Promise<Metadata> {
+  const fallback = buildPageMetadata(options)
+  const resolveOptions: ResolveSeoOptions = {
+    locale: options.locale ?? "en",
+    context: options.context,
+  }
+  const seo = await resolveSeo(options.path, resolveOptions)
+  return toNextMetadata(seo, fallback)
 }

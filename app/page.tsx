@@ -16,26 +16,30 @@ import {
   Truck,
 } from "lucide-react"
 import StructuredData from "./components/StructuredData"
+import MyDailyKitJsonLd from "./components/MyDailyKitJsonLd"
 import ContactBand from "./components/ContactBand"
 import { SITE_CONTACT, SITE_HOURS } from "@/lib/site"
 import { bundles, formatPrice } from "@/lib/products"
-import { buildPageMetadata } from "@/lib/seo"
+import { resolvePageMetadata } from "@/lib/seo"
+import { resolveSeo } from "@/lib/mydailykit"
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Hospital Bed Rental in Southern California",
-  description:
-    "Hospital bed rental and home medical equipment delivery across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with free setup and responsive local support.",
-  path: "/",
-  image: "/hero-image.png",
-  keywords: [
-    "hospital bed rental southern california",
-    "hospital bed rental orange county",
-    "medical equipment rental los angeles",
-    "home hospital bed rental san diego",
-    "pressure relief mattress rental",
-    "hospital bed delivery and setup",
-  ],
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata({
+    title: "Hospital Bed Rental in Southern California",
+    description:
+      "Hospital bed rental and home medical equipment delivery across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with free setup and responsive local support.",
+    path: "/",
+    image: "/hero-image.png",
+    keywords: [
+      "hospital bed rental southern california",
+      "hospital bed rental orange county",
+      "medical equipment rental los angeles",
+      "home hospital bed rental san diego",
+      "pressure relief mattress rental",
+      "hospital bed delivery and setup",
+    ],
+  })
+}
 
 const STEPS = [
   {
@@ -120,10 +124,13 @@ function SectionIntro({
   )
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const seo = await resolveSeo("/", { locale: "en" })
+
   return (
     <>
       <StructuredData />
+      <MyDailyKitJsonLd structuredData={seo?.structuredData} />
 
       {/* Hero */}
       <section className="bg-sand-50">
