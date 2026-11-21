@@ -18,8 +18,9 @@ import {
 import StructuredData from "./components/StructuredData"
 import MyDailyKitJsonLd from "./components/MyDailyKitJsonLd"
 import ContactBand from "./components/ContactBand"
+import ProductImageGallery from "./components/ProductImageGallery"
 import { SITE_CONTACT, SITE_HOURS } from "@/lib/site"
-import { bundles, formatPrice } from "@/lib/products"
+import { bundles, formatDeliveryPickup, formatPrice, productHref } from "@/lib/products"
 import { resolvePageMetadata } from "@/lib/seo"
 import { resolveSeo } from "@/lib/mydailykit"
 
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
     title: "Hospital Bed Rental in Southern California",
     description:
-      "Hospital bed rental and home medical equipment delivery across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with free setup and responsive local support.",
+      "Hospital bed rental and home medical equipment delivery across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with $100 delivery & setup, $100 pickup, and responsive local support.",
     path: "/",
     image: "/hero-image.png",
     keywords: [
@@ -50,7 +51,7 @@ const STEPS = [
   {
     icon: Truck,
     title: "We deliver and set up",
-    text: "Free delivery and setup across Southern California, typically same-day or next-day.",
+    text: "$100 delivery & setup across Southern California (and $100 pickup), typically same-day or next-day.",
   },
   {
     icon: Headphones,
@@ -62,8 +63,8 @@ const STEPS = [
 const TRUST_POINTS = [
   {
     icon: Truck,
-    title: "Free delivery & setup",
-    text: "We deliver and set up your equipment at no extra charge throughout Southern California.",
+    title: "Fast delivery, setup & pickup",
+    text: "Professional delivery and setup ($100) plus pickup ($100) throughout Southern California.",
   },
   {
     icon: Sparkles,
@@ -144,8 +145,8 @@ export default async function HomePage() {
               Hospital bed rentals delivered to your Southern California home
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink-muted sm:text-xl">
-              Quality hospital beds, mattresses, and accessories for families, caregivers, and patients — with free
-              delivery and setup.
+              Quality hospital beds, mattresses, and accessories for families, caregivers, and patients — with
+              professional delivery, setup, and pickup.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -162,7 +163,7 @@ export default async function HomePage() {
             <ul className="mt-8 grid gap-3 text-[0.975rem] text-navy-900 sm:grid-cols-2">
               <li className="flex items-start gap-2.5">
                 <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
-                Free delivery &amp; setup
+                $100 delivery &amp; setup · $100 pickup
               </li>
               <li className="flex items-start gap-2.5">
                 <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
@@ -268,45 +269,54 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {bundles.map((bundle) => (
-              <article key={bundle.id} className="surface flex flex-col overflow-hidden">
-                <div className="relative aspect-[4/3] border-b border-sand-200 bg-white">
-                  <Image
-                    src={bundle.images[0].src}
-                    alt={bundle.images[0].alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-contain p-4 sm:p-6"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-xl font-semibold sm:text-2xl">{bundle.name}</h3>
-                  <p className="mt-1">
-                    <span className="font-display text-2xl font-semibold text-navy-900">
-                      {formatPrice(bundle.price)}
-                    </span>
-                    <span className="text-ink-muted">/month</span>
-                  </p>
-                  <ul className="mt-4 space-y-2">
-                    {bundle.features.slice(0, 3).map((feature) => (
-                      <li key={feature} className="flex items-start gap-2.5">
-                        <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-4 text-sm text-ink-muted">
-                    Bed size {bundle.specifications.bedSize} · Max weight {bundle.specifications.maxWeight}
-                  </p>
-                  <div className="mt-auto pt-6">
-                    <Link href={`/products#${bundle.id}`} className="btn btn-primary w-full sm:w-auto">
-                      View bundle details
-                      <span className="sr-only">: {bundle.name}</span>
-                    </Link>
+            {bundles.map((bundle) => {
+              const detailUrl = productHref(bundle)
+              const fees = formatDeliveryPickup(bundle)
+              return (
+                <article key={bundle.id} className="surface flex flex-col overflow-hidden">
+                  <div className="border-b border-sand-200 bg-white">
+                    <ProductImageGallery
+                      images={bundle.images}
+                      productName={bundle.name}
+                      productHref={detailUrl}
+                      showThumbnails={false}
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
                   </div>
-                </div>
-              </article>
-            ))}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-xl font-semibold sm:text-2xl">
+                      <Link href={detailUrl} className="hover:text-brand-700 hover:underline">
+                        {bundle.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1">
+                      <span className="font-display text-2xl font-semibold text-navy-900">
+                        {formatPrice(bundle.price)}
+                      </span>
+                      <span className="text-ink-muted">/month</span>
+                    </p>
+                    {fees && <p className="mt-0.5 text-sm font-semibold text-ink-muted">{fees}</p>}
+                    <ul className="mt-4 space-y-2">
+                      {bundle.features.slice(0, 3).map((feature) => (
+                        <li key={feature} className="flex items-start gap-2.5">
+                          <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 text-sm text-ink-muted">
+                      Bed size {bundle.specifications.bedSize} · Max weight {bundle.specifications.maxWeight}
+                    </p>
+                    <div className="mt-auto pt-6">
+                      <Link href={detailUrl} className="btn btn-primary w-full sm:w-auto">
+                        View bundle details
+                        <span className="sr-only">: {bundle.name}</span>
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
           </div>
 
           <p className="mt-8 text-ink-muted">

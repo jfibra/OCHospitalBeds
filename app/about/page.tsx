@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const QUICK_FACTS = [
   { icon: CalendarCheck, text: "Serving the community since 2020" },
-  { icon: Truck, text: "Free delivery & setup" },
+  { icon: Truck, text: "$100 delivery & setup · $100 pickup" },
   { icon: MapPin, text: "Five Southern California counties" },
 ]
 
@@ -212,7 +212,7 @@ export default async function AboutPage() {
             </ul>
             <p className="mt-5 flex items-center gap-2 text-ink-muted">
               <Truck aria-hidden className="h-5 w-5 text-brand-600" />
-              Free delivery and setup throughout Southern California
+              $100 delivery &amp; setup and $100 pickup throughout Southern California
             </p>
           </div>
         </div>

@@ -76,7 +76,7 @@ export default function ContactPageClient() {
                 </p>
                 <p className="mt-2 flex items-center gap-2 text-[0.95rem] font-semibold text-brand-700">
                   <Truck aria-hidden className="h-4 w-4" />
-                  Free delivery &amp; setup
+                  $100 delivery &amp; setup · $100 pickup
                 </p>
               </div>
             </div>

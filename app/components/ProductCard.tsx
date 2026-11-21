@@ -1,10 +1,12 @@
 import Link from "next/link"
-import { Check, ChevronDown, Phone } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, Phone } from "lucide-react"
 import ProductImageGallery from "./ProductImageGallery"
 import {
   SPEC_LABELS,
+  formatDeliveryPickup,
   formatPrice,
   productContactHref,
+  productHref,
   type Product,
   type ProductSpecifications,
 } from "@/lib/products"
@@ -25,26 +27,27 @@ function ProductBadge({ product }: { product: Product }) {
 
 function ProductPrice({ product }: { product: Product }) {
   const amount = <span className="font-display text-2xl font-semibold text-navy-900">{formatPrice(product.price)}</span>
-  if (product.bundleAddon) {
-    return (
-      <p>
-        {amount} <span className="text-ink-muted">additional/month</span>
-      </p>
-    )
-  }
-  if (product.bundleId) {
-    return (
-      <p>
-        {amount}
-        <span className="text-ink-muted">/month individually</span>
-      </p>
-    )
-  }
+  const deliveryPickup = formatDeliveryPickup(product)
+
   return (
-    <p>
-      {amount}
-      <span className="text-ink-muted">/month</span>
-    </p>
+    <div>
+      {product.bundleAddon ? (
+        <p>
+          {amount} <span className="text-ink-muted">additional/month</span>
+        </p>
+      ) : product.bundleId ? (
+        <p>
+          {amount}
+          <span className="text-ink-muted">/month individually</span>
+        </p>
+      ) : (
+        <p>
+          {amount}
+          <span className="text-ink-muted">/month</span>
+        </p>
+      )}
+      {deliveryPickup && <p className="mt-0.5 text-sm font-semibold text-ink-muted">{deliveryPickup}</p>}
+    </div>
   )
 }
 
@@ -57,10 +60,11 @@ interface ProductCardProps {
 export default function ProductCard({ product, onShowBundles }: ProductCardProps) {
   const specs = Object.entries(product.specifications) as [keyof ProductSpecifications, string][]
   const keySpecs = KEY_SPECS.filter((key) => product.specifications[key]).slice(0, 2)
+  const detailUrl = productHref(product)
 
   return (
     <article id={product.id} className="surface flex scroll-mt-20 flex-col overflow-hidden">
-      <ProductImageGallery images={product.images} productName={product.name} />
+      <ProductImageGallery images={product.images} productName={product.name} productHref={detailUrl} />
 
       <div className="flex flex-1 flex-col border-t border-sand-200 p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -72,7 +76,11 @@ export default function ProductCard({ product, onShowBundles }: ProductCardProps
           )}
         </div>
 
-        <h3 className="mt-3 text-xl font-semibold sm:text-[1.375rem]">{product.name}</h3>
+        <h3 className="mt-3 text-xl font-semibold sm:text-[1.375rem]">
+          <Link href={detailUrl} className="hover:text-brand-700 hover:underline">
+            {product.name}
+          </Link>
+        </h3>
         <div className="mt-1">
           <ProductPrice product={product} />
         </div>
@@ -130,9 +138,13 @@ export default function ProductCard({ product, onShowBundles }: ProductCardProps
           </div>
         </details>
 
-        <div className="mt-auto flex gap-3 pt-6">
-          <Link href={productContactHref(product)} className="btn btn-primary flex-1">
-            Request a quote
+        <div className="mt-auto flex flex-wrap gap-3 pt-6">
+          <Link href={detailUrl} className="btn btn-primary flex-1">
+            View product
+            <ArrowRight aria-hidden className="h-4 w-4" />
+          </Link>
+          <Link href={productContactHref(product)} className="btn btn-secondary">
+            Quote
           </Link>
           <a href={SITE_CONTACT.phoneHref} className="btn btn-secondary" aria-label={`Call about the ${product.name}`}>
             <Phone aria-hidden className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { SITE } from "@/lib/site"
 import { fetchMyDailyKitSitemap } from "@/lib/mydailykit"
+import { productHref, visibleProducts } from "@/lib/products"
 
 export const revalidate = 300
 
@@ -20,6 +21,12 @@ function getFallbackSitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...visibleProducts.map((product) => ({
+      url: `${SITE.url}${productHref(product)}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${SITE.url}/about`,
       lastModified,

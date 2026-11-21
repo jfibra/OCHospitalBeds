@@ -1,4 +1,4 @@
-// Product catalog shared by the homepage and the products page.
+// Product catalog shared by the homepage, products index, and individual product pages.
 // Prices are monthly rental prices.
 
 export interface ProductImage {
@@ -20,6 +20,10 @@ export interface Product {
   name: string
   description: string
   price: number
+  /** One-time delivery & setup fee, if applicable. */
+  deliveryFee?: number
+  /** One-time pickup fee, if applicable. */
+  pickupFee?: number
   /** A complete bundle (bed, mattress and table). */
   isBundle?: boolean
   /** Included in the care bundles; `price` is the individual price. */
@@ -40,6 +44,11 @@ export interface ProductCategory {
   items: Product[]
 }
 
+export interface ProductWithCategory extends Product {
+  categoryId: string
+  categoryName: string
+}
+
 export const productCategories: ProductCategory[] = [
   {
     id: "hospital-bed-bundles",
@@ -51,7 +60,9 @@ export const productCategories: ProductCategory[] = [
         name: "Comfio Home Care Bundle",
         description:
           "Complete home care solution with the Evenda Comfio bed designed to blend seamlessly into your home environment. Perfect for long-term care and recovery with everything you need.",
-        price: 450,
+        price: 250,
+        deliveryFee: 100,
+        pickupFee: 100,
         isBundle: true,
         keywords: ["home care", "comfio", "bundle", "bed", "mattress", "table", "wood finish", "evenda"],
         specifications: {
@@ -75,7 +86,7 @@ export const productCategories: ProductCategory[] = [
           {
             src: "/comfio-bundle-offer-primary.png",
             alt: "Comfio Home Care Bundle Offer",
-            caption: "Complete bundle package with special offer",
+            caption: "Complete bundle package",
           },
         ],
         features: [
@@ -84,7 +95,7 @@ export const productCategories: ProductCategory[] = [
           "Adjustable Overbed Table included",
           "Simplified hand control for easy operation",
           "Home-friendly design that blends with decor",
-          "Free delivery, setup, and 24/7 support",
+          "$100 delivery & setup, $100 pickup, and 24/7 support",
         ],
       },
       {
@@ -92,7 +103,9 @@ export const productCategories: ProductCategory[] = [
         name: "Professional Care Bundle",
         description:
           "Advanced hospital care solution with cutting-edge technology including iBed Awareness system and precision side rails. Complete package for maximum safety and comfort.",
-        price: 600,
+        price: 400,
+        deliveryFee: 100,
+        pickupFee: 100,
         isBundle: true,
         keywords: ["professional", "hospital", "bundle", "ibed", "awareness", "stryker", "advanced", "clinical"],
         specifications: {
@@ -128,7 +141,7 @@ export const productCategories: ProductCategory[] = [
           "Adjustable Overbed Table included",
           "Precision side rails with intermediate positions",
           "Advanced patient monitoring system",
-          "Free delivery, setup, and 24/7 priority support",
+          "$100 delivery & setup, $100 pickup, and 24/7 priority support",
         ],
       },
     ],
@@ -157,7 +170,7 @@ export const productCategories: ProductCategory[] = [
         ],
         features: [
           "Simplified hand control for easy operation",
-          "Compatible with AtmosAir Velaris mattress system",
+          "Compatible with medical pressure relief mattresses",
           "Under bed clearance for lifting aids",
           "Home-friendly wood finish design",
           "Quiet operation for peaceful rest",
@@ -208,44 +221,6 @@ export const productCategories: ProductCategory[] = [
     id: "mattresses",
     category: "Medical Mattresses",
     items: [
-      {
-        id: "pressure-relief-mattress",
-        name: "AtmosAir Velaris Pressure Relief Mattress",
-        description:
-          "Advanced alternating pressure mattress system that provides instant setup for pressure therapy without moving the patient.",
-        price: 350,
-        bundleAddon: true, // This is an add-on to bundles, not included
-        keywords: ["atmosair", "velaris", "pressure", "relief", "mattress", "alternating", "therapy"],
-        specifications: {
-          dimensions: '36" x 80" x 8"',
-          weight: "25 lbs",
-          weightCapacity: "350 lbs",
-        },
-        images: [
-          {
-            src: "/pressure-relief-mattress-main.png",
-            alt: "AtmosAir Velaris pressure relief mattress rental",
-            caption: "Advanced alternating pressure system",
-          },
-          {
-            src: "/pressure-relief-mattress-setup.png",
-            alt: "Pressure relief mattress installed in a home care setup",
-            caption: "Complete home care installation",
-          },
-          {
-            src: "/pressure-relief-mattress-detail.png",
-            alt: "Pressure relief mattress surface detail showing alternating cells",
-            caption: "Alternating pressure cells",
-          },
-        ],
-        features: [
-          "Instant alternating therapy setup",
-          "No need to move patient for installation",
-          "Advanced pressure redistribution",
-          "Quiet pump operation",
-          "Easy-to-clean antimicrobial cover",
-        ],
-      },
       {
         id: "dual-layer-mattress",
         name: "Dual-Layer Pressure Relief Mattress",
@@ -319,7 +294,23 @@ export const productCategories: ProductCategory[] = [
 
 export const visibleCategories = productCategories.filter((category) => !category.hidden)
 
+export const visibleProducts: ProductWithCategory[] = visibleCategories.flatMap((category) =>
+  category.items.map((item) => ({
+    ...item,
+    categoryId: category.id,
+    categoryName: category.category,
+  })),
+)
+
 export const bundles = productCategories.find((category) => category.id === "hospital-bed-bundles")!.items
+
+export function getProductBySlug(slug: string): ProductWithCategory | undefined {
+  return visibleProducts.find((product) => product.id === slug)
+}
+
+export function productHref(product: Pick<Product, "id">) {
+  return `/products/${product.id}`
+}
 
 export const SPEC_LABELS: Record<keyof ProductSpecifications, string> = {
   bedSize: "Bed size",
@@ -331,6 +322,13 @@ export const SPEC_LABELS: Record<keyof ProductSpecifications, string> = {
 
 export function formatPrice(price: number) {
   return `$${price}`
+}
+
+export function formatDeliveryPickup(product: Pick<Product, "deliveryFee" | "pickupFee">) {
+  const parts: string[] = []
+  if (typeof product.deliveryFee === "number") parts.push(`${formatPrice(product.deliveryFee)} delivery`)
+  if (typeof product.pickupFee === "number") parts.push(`${formatPrice(product.pickupFee)} pickup`)
+  return parts.join(" · ")
 }
 
 export function productContactHref(product: Pick<Product, "id" | "name">, type = "quote") {

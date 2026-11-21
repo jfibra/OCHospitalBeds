@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 import { Search, ShieldCheck, Sparkles, Truck, X } from "lucide-react"
 import ProductCard from "../components/ProductCard"
 import ContactBand from "../components/ContactBand"
-import { bundles, formatPrice, visibleCategories, type ProductCategory } from "@/lib/products"
+import { bundles, formatDeliveryPickup, formatPrice, visibleCategories, type ProductCategory } from "@/lib/products"
 
 const FILTERS = [
   { value: "all", label: "All equipment" },
@@ -40,7 +40,11 @@ function matchesQuery(category: ProductCategory, query: string): ProductCategory
 function BundleComparison() {
   const [comfio, professional] = bundles
   const rows: { label: string; values: [string, string] }[] = [
-    { label: "Monthly price", values: [`${formatPrice(comfio.price)}/month`, `${formatPrice(professional.price)}/month`] },
+    { label: "Monthly rent", values: [`${formatPrice(comfio.price)}/month`, `${formatPrice(professional.price)}/month`] },
+    {
+      label: "Delivery & pickup",
+      values: [formatDeliveryPickup(comfio), formatDeliveryPickup(professional)],
+    },
     { label: "Bed", values: [comfio.features[0], professional.features[0]] },
     {
       label: "Bed size",
@@ -163,7 +167,7 @@ export default function ProductsClientPage() {
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-navy-900">
             <li className="flex items-center gap-2">
               <Truck aria-hidden className="h-4 w-4 text-brand-600" />
-              Free delivery &amp; setup
+              $100 delivery &amp; setup · $100 pickup
             </li>
             <li className="flex items-center gap-2">
               <Sparkles aria-hidden className="h-4 w-4 text-brand-600" />

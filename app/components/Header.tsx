@@ -42,7 +42,7 @@ export default function Header() {
           <p className="flex items-center gap-2">
             <Truck aria-hidden className="h-4 w-4 text-sky-accent" />
             <span>
-              Free delivery &amp; setup<span className="hidden sm:inline"> across Southern California</span>
+              $100 delivery &amp; setup · $100 pickup<span className="hidden sm:inline"> across Southern California</span>
             </span>
           </p>
           <div className="hidden items-center gap-6 sm:flex">
