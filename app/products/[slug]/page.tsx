@@ -57,12 +57,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   const feeSummary = formatDeliveryPickup(product)
   const priceLine = feeSummary
-    ? `${formatPrice(product.price)}/month (${feeSummary}).`
-    : `${formatPrice(product.price)}/month.`
+    ? `${formatPrice(product.price)}/mo (${feeSummary})`
+    : `${formatPrice(product.price)}/mo`
+  const fallbackDescription = `Rent the ${product.name} for ${priceLine} in Southern California. Sanitized home medical equipment with local support.`
 
   return resolvePageMetadata({
     title: `${product.name} Rental in Southern California`,
-    description: `${product.name} rental in Orange County, Los Angeles, and Southern California — ${priceLine} ${product.description}`,
+    description: fallbackDescription,
     path: productHref(product),
     image: product.images[0]?.src ?? "/hero-image.png",
     keywords: [
@@ -128,15 +129,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ],
   }
 
+  const hasRemoteJsonLd = Boolean(seo?.structuredData && seo.structuredData.length > 0)
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([productSchema, breadcrumbSchema]),
-        }}
-      />
-      <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+      {hasRemoteJsonLd ? (
+        <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+      ) : (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([productSchema, breadcrumbSchema]),
+          }}
+        />
+      )}
 
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="border-b border-sand-200 bg-sand-50">

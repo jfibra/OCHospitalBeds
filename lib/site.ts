@@ -1,7 +1,7 @@
 export const SITE = {
   name: "OCHospitalBeds.com",
   shortName: "OCHospitalBeds",
-  url: "https://ochospitalbeds.com",
+  url: "https://www.ochospitalbeds.com",
   description:
     "Professional hospital bed rental and home medical equipment delivery throughout Southern California, including Orange County, Los Angeles, San Diego, Riverside, and San Bernardino.",
   gaMeasurementId: "G-VSHWTKDWRK",

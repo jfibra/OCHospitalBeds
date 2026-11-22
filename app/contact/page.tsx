@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
     title: "Contact Our Southern California Hospital Bed Rental Team",
     description:
-      "Contact OCHospitalBeds for hospital bed rental pricing, delivery and setup questions, and medical equipment availability across Southern California.",
+      "Contact OC Hospital Beds for hospital bed rental pricing, delivery and setup availability, and home medical equipment in Southern California.",
     path: "/contact",
     image: "/hero-image.png",
     keywords: [

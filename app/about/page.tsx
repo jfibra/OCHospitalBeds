@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
     title: "About Our Hospital Bed Rental Service in Southern California",
     description:
-      "Learn how OCHospitalBeds supports families, caregivers, and patients with hospital bed rental, delivery, setup, and home medical equipment service across Southern California.",
+      "Learn how OC Hospital Beds supports Southern California families and caregivers with hospital bed rentals, delivery, setup, and local support.",
     path: "/about",
     image: "/healthcare-team.jpg",
     keywords: [

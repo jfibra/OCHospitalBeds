@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
     title: "Hospital Bed Rental Products in Southern California",
     description:
-      "Compare hospital bed rental bundles, professional home care beds, medical mattresses, and bedside accessories with delivery and setup across Southern California.",
+      "Compare hospital bed bundles from $250/mo, medical mattresses & overbed tables with $100 delivery & setup and $100 pickup in Southern California.",
     path: "/products",
     image: "/comfio-bundle-offer-primary.png",
     keywords: [
@@ -24,11 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProductsPage() {
   const seo = await resolveSeo("/products", { locale: "en" })
+  const hasRemoteJsonLd = Boolean(seo?.structuredData && seo.structuredData.length > 0)
 
   return (
     <>
-      <ProductCatalogStructuredData />
-      <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+      {hasRemoteJsonLd ? (
+        <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+      ) : (
+        <ProductCatalogStructuredData />
+      )}
       <ProductsClientPage />
     </>
   )

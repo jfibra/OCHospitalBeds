@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
     title: "Hospital Bed Rental in Southern California",
     description:
-      "Hospital bed rental and home medical equipment delivery across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with $100 delivery & setup, $100 pickup, and responsive local support.",
+      "Hospital bed rentals across Orange County, LA, San Diego, Riverside & San Bernardino. $100 delivery & setup, $100 pickup, and 24/7 local support.",
     path: "/",
     image: "/hero-image.png",
     keywords: [
@@ -127,11 +127,11 @@ function SectionIntro({
 
 export default async function HomePage() {
   const seo = await resolveSeo("/", { locale: "en" })
+  const hasRemoteJsonLd = Boolean(seo?.structuredData && seo.structuredData.length > 0)
 
   return (
     <>
-      <StructuredData />
-      <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+      {hasRemoteJsonLd ? <MyDailyKitJsonLd structuredData={seo?.structuredData} /> : <StructuredData />}
 
       {/* Hero */}
       <section className="bg-sand-50">
