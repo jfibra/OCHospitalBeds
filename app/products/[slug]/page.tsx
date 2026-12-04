@@ -17,7 +17,7 @@ import {
 } from "@/lib/products"
 import { SITE, SITE_CONTACT } from "@/lib/site"
 import { resolvePageMetadata } from "@/lib/seo"
-import { resolveSeo } from "@/lib/mydailykit"
+import { resolveLogoUrl, resolveSeo } from "@/lib/mydailykit"
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>
@@ -115,6 +115,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         "@type": "MedicalBusiness",
         name: SITE.shortName,
         telephone: SITE_CONTACT.phonePlain,
+        logo: resolveLogoUrl(seo),
       },
     },
   }

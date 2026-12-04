@@ -22,7 +22,7 @@ import ProductImageGallery from "./components/ProductImageGallery"
 import { SITE_CONTACT, SITE_HOURS } from "@/lib/site"
 import { bundles, formatDeliveryPickup, formatPrice, productHref } from "@/lib/products"
 import { resolvePageMetadata } from "@/lib/seo"
-import { resolveSeo } from "@/lib/mydailykit"
+import { resolveLogoUrl, resolveSeo } from "@/lib/mydailykit"
 
 export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
@@ -131,7 +131,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {hasRemoteJsonLd ? <MyDailyKitJsonLd structuredData={seo?.structuredData} /> : <StructuredData />}
+      {hasRemoteJsonLd ? <MyDailyKitJsonLd structuredData={seo?.structuredData} /> : <StructuredData logo={resolveLogoUrl(seo)} />}
 
       {/* Hero */}
       <section className="bg-sand-50">

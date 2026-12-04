@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Nunito_Sans, Poppins } from "next/font/google"
 import "./globals.css"
 import Header from "./components/Header"
@@ -9,6 +9,7 @@ import PageTransition from "./components/PageTransition"
 import MobileCallBar from "./components/MobileCallBar"
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "./components/GoogleTagManager"
 import { SITE } from "@/lib/site"
+import { resolveSeo, resolveThemeColor, toSiteBrandingMetadata } from "@/lib/mydailykit"
 
 // Poppins (from the existing brand) for headings; Nunito Sans for easy-to-read body text.
 const headingFont = Poppins({
@@ -24,7 +25,8 @@ const bodyFont = Nunito_Sans({
   variable: "--font-body",
 })
 
-export const metadata: Metadata = {
+// Local defaults. Pages override these via MyDailyKit in their own generateMetadata().
+const baseMetadata: Metadata = {
   title: {
     default: "Hospital Bed Rental in Southern California",
     template: "%s | OCHospitalBeds.com",
@@ -90,6 +92,18 @@ export const metadata: Metadata = {
     },
   },
   category: "Healthcare",
+}
+
+// Branding (favicon, Apple touch icon, theme color) and search verification are site-wide
+// in MyDailyKit and come back on every resolve; "/" shares its cached fetch with the homepage.
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await resolveSeo("/", { locale: "en" })
+  return { ...baseMetadata, ...toSiteBrandingMetadata(seo) }
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const seo = await resolveSeo("/", { locale: "en" })
+  return { themeColor: resolveThemeColor(seo) }
 }
 
 export default function RootLayout({

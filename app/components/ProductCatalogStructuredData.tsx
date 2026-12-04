@@ -1,7 +1,14 @@
 import { SITE, SITE_CONTACT } from "@/lib/site"
 import { productHref, visibleProducts } from "@/lib/products"
 
-export default function ProductCatalogStructuredData() {
+interface ProductCatalogStructuredDataProps {
+  /** Organization logo URL (MyDailyKit `seo.branding.logo`). */
+  logo?: string
+}
+
+export default function ProductCatalogStructuredData({
+  logo = `${SITE.url}/logo.png`,
+}: ProductCatalogStructuredDataProps) {
   const catalogUrl = `${SITE.url}/products`
 
   const itemListSchema = {
@@ -44,6 +51,7 @@ export default function ProductCatalogStructuredData() {
         "@type": "MedicalBusiness",
         name: SITE.shortName,
         telephone: SITE_CONTACT.phonePlain,
+        logo,
       },
     },
   }))

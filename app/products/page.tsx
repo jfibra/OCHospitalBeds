@@ -3,7 +3,7 @@ import ProductsClientPage from "./ProductsClientPage"
 import ProductCatalogStructuredData from "../components/ProductCatalogStructuredData"
 import MyDailyKitJsonLd from "../components/MyDailyKitJsonLd"
 import { resolvePageMetadata } from "@/lib/seo"
-import { resolveSeo } from "@/lib/mydailykit"
+import { resolveLogoUrl, resolveSeo } from "@/lib/mydailykit"
 
 export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
@@ -31,7 +31,7 @@ export default async function ProductsPage() {
       {hasRemoteJsonLd ? (
         <MyDailyKitJsonLd structuredData={seo?.structuredData} />
       ) : (
-        <ProductCatalogStructuredData />
+        <ProductCatalogStructuredData logo={resolveLogoUrl(seo)} />
       )}
       <ProductsClientPage />
     </>

@@ -1,6 +1,11 @@
 import { SITE, SITE_CONTACT } from "@/lib/site"
 
-export default function StructuredData() {
+interface StructuredDataProps {
+  /** Organization logo URL (MyDailyKit `seo.branding.logo`). */
+  logo?: string
+}
+
+export default function StructuredData({ logo = `${SITE.url}/logo.png` }: StructuredDataProps) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "MedicalBusiness",
@@ -45,7 +50,7 @@ export default function StructuredData() {
     serviceType: "Medical Equipment Rental",
     medicalSpecialty: "Home Healthcare Equipment",
     priceRange: "$$",
-    logo: `${SITE.url}/logo.png`,
+    logo,
     image: `${SITE.url}/hero-image.png`,
     sameAs: ["https://www.facebook.com/ochospitalbeds", "https://www.linkedin.com/company/ochospitalbeds"],
   }

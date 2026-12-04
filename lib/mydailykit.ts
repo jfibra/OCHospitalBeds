@@ -18,6 +18,8 @@ export interface MyDailyKitOpenGraph {
   title?: string | null
   description?: string | null
   image?: string | null
+  imageAlt?: string | null
+  siteName?: string | null
   url?: string | null
 }
 
@@ -26,6 +28,20 @@ export interface MyDailyKitTwitter {
   title?: string | null
   description?: string | null
   image?: string | null
+  site?: string | null
+  creator?: string | null
+}
+
+export interface MyDailyKitBranding {
+  favicon?: string | null
+  appleTouchIcon?: string | null
+  logo?: string | null
+  themeColor?: string | null
+}
+
+export interface MyDailyKitVerification {
+  google?: string | null
+  bing?: string | null
 }
 
 export interface MyDailyKitHreflang {
@@ -48,6 +64,8 @@ export interface MyDailyKitSeo {
   robots?: MyDailyKitRobots | null
   openGraph?: MyDailyKitOpenGraph | null
   twitter?: MyDailyKitTwitter | null
+  branding?: MyDailyKitBranding | null
+  verification?: MyDailyKitVerification | null
   keywords?: string[] | null
   structuredData?: Array<Record<string, unknown>> | null
   hreflang?: MyDailyKitHreflang[] | null
@@ -151,10 +169,64 @@ export async function resolveSeo(path: string, options: ResolveSeoOptions = {}):
   }
 }
 
+// MyDailyKit page titles often already include the brand; render those as-is so the
+// layout's title template doesn't append the brand a second time.
+const BRAND_PATTERN = /OC\s?Hospital\s?Beds/i
+
+function toNextTitle(title: string | null | undefined): Metadata["title"] | undefined {
+  if (!title) return undefined
+  return BRAND_PATTERN.test(title) ? { absolute: title } : title
+}
+
+// Local fallbacks: app/icon.png and app/apple-icon.png are served at these paths.
+const LOCAL_FAVICON = "/icon.png"
+const LOCAL_APPLE_TOUCH_ICON = "/apple-icon.png"
+export const DEFAULT_THEME_COLOR = "#1e40af"
+
+export function resolveThemeColor(seo: MyDailyKitSeo | null): string {
+  return seo?.branding?.themeColor || DEFAULT_THEME_COLOR
+}
+
+/** Organization logo for Organization / Publisher JSON-LD. */
+export function resolveLogoUrl(seo: MyDailyKitSeo | null): string {
+  return seo?.branding?.logo || `${SITE.url}/logo.png`
+}
+
+/** Site-wide icons and search verification tags (set once, in the root layout). */
+export function toSiteBrandingMetadata(seo: MyDailyKitSeo | null): Metadata {
+  const metadata: Metadata = {}
+  const favicon = seo?.branding?.favicon
+  const appleTouchIcon = seo?.branding?.appleTouchIcon
+
+  // Setting metadata.icons disables Next.js's file-based app/icon.png and app/apple-icon.png,
+  // so fill whichever one MyDailyKit leaves empty with the local file. When both are null,
+  // leave icons unset and Next.js serves the local files on its own.
+  if (favicon || appleTouchIcon) {
+    const icon = favicon || LOCAL_FAVICON
+    metadata.icons = {
+      icon,
+      shortcut: icon,
+      apple: appleTouchIcon || LOCAL_APPLE_TOUCH_ICON,
+    }
+  }
+
+  const google = seo?.verification?.google
+  const bing = seo?.verification?.bing
+  if (google || bing) {
+    metadata.verification = {
+      ...(google ? { google } : {}),
+      ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+    }
+  }
+
+  return metadata
+}
+
 export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): Metadata {
   if (!seo) return fallback
 
-  const title = seo.title || fallback.title
+  const title = toNextTitle(seo.title) || fallback.title
+  const plainTitle = seo.title || (typeof fallback.title === "string" ? fallback.title : undefined)
   const description = seo.description || fallback.description || undefined
   const keywords =
     seo.keywords && seo.keywords.length > 0 ? seo.keywords.join(", ") : fallback.keywords
@@ -172,22 +244,23 @@ export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): M
   }
 
   const fallbackOg = fallback.openGraph
-  const ogTitle = seo.openGraph?.title || (typeof title === "string" ? title : undefined) || fallbackOg?.title
+  const ogTitle = seo.openGraph?.title || plainTitle || fallbackOg?.title
   const ogDescription = seo.openGraph?.description || description || fallbackOg?.description
   const ogUrl = seo.openGraph?.url || seo.canonical || fallbackOg?.url
   const ogImages = seo.openGraph?.image
     ? [
-        {
-          url: seo.openGraph.image,
-          width: 1200,
-          height: 630,
-          alt: typeof ogTitle === "string" ? ogTitle : SITE.name,
-        },
-      ]
+      {
+        url: seo.openGraph.image,
+        width: 1200,
+        height: 630,
+        alt: seo.openGraph.imageAlt || (typeof ogTitle === "string" ? ogTitle : SITE.name),
+      },
+    ]
     : fallbackOg?.images
 
   const openGraph: Metadata["openGraph"] = {
     ...fallbackOg,
+    ...(seo.openGraph?.siteName ? { siteName: seo.openGraph.siteName } : {}),
     ...(seo.openGraph?.type ? { type: seo.openGraph.type as "website" | "article" } : {}),
     ...(ogTitle ? { title: ogTitle } : {}),
     ...(ogDescription ? { description: ogDescription } : {}),
@@ -196,13 +269,15 @@ export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): M
   }
 
   const fallbackTwitter = fallback.twitter
-  const twitterTitle = seo.twitter?.title || (typeof title === "string" ? title : undefined) || fallbackTwitter?.title
+  const twitterTitle = seo.twitter?.title || plainTitle || fallbackTwitter?.title
   const twitterDescription = seo.twitter?.description || description || fallbackTwitter?.description
   const twitterImages = seo.twitter?.image ? [seo.twitter.image] : fallbackTwitter?.images
 
   const twitter: Metadata["twitter"] = {
     ...fallbackTwitter,
     card: seo.twitter?.card || "summary_large_image",
+    ...(seo.twitter?.site ? { site: seo.twitter.site } : {}),
+    ...(seo.twitter?.creator ? { creator: seo.twitter.creator } : {}),
     ...(twitterTitle ? { title: twitterTitle } : {}),
     ...(twitterDescription ? { description: twitterDescription } : {}),
     ...(twitterImages ? { images: twitterImages } : {}),
@@ -210,16 +285,16 @@ export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): M
 
   const robots: Metadata["robots"] = seo.robots
     ? {
+      index: seo.robots.index ?? true,
+      follow: seo.robots.follow ?? true,
+      googleBot: {
         index: seo.robots.index ?? true,
         follow: seo.robots.follow ?? true,
-        googleBot: {
-          index: seo.robots.index ?? true,
-          follow: seo.robots.follow ?? true,
-          "max-video-preview": -1,
-          "max-image-preview": "large",
-          "max-snippet": -1,
-        },
-      }
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    }
     : fallback.robots
 
   const otherMeta: Record<string, string> = {}
