@@ -4,8 +4,7 @@ export const SITE = {
   url: "https://www.ochospitalbeds.com",
   description:
     "Professional hospital bed rental and home medical equipment delivery throughout Southern California, including Orange County, Los Angeles, San Diego, Riverside, and San Bernardino.",
-  gaMeasurementId: "G-VSHWTKDWRK",
-  gtmContainerId: "GTM-M6QZMLCN",
+  gtmContainerIds: ["GTM-WT5Q3Q8J", "GTM-TXFNQHV8"],
   serviceAreas: [
     "Orange County",
     "Los Angeles County",
