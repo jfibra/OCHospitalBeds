@@ -178,7 +178,7 @@ function toNextTitle(title: string | null | undefined): Metadata["title"] | unde
   return BRAND_PATTERN.test(title) ? { absolute: title } : title
 }
 
-// Local fallbacks: app/icon.png and app/apple-icon.png are served at these paths.
+// Local fallbacks served from public/ (public/icon.png and public/apple-icon.png).
 const LOCAL_FAVICON = "/icon.png"
 const LOCAL_APPLE_TOUCH_ICON = "/apple-icon.png"
 export const DEFAULT_THEME_COLOR = "#1e40af"
@@ -194,20 +194,15 @@ export function resolveLogoUrl(seo: MyDailyKitSeo | null): string {
 
 /** Site-wide icons and search verification tags (set once, in the root layout). */
 export function toSiteBrandingMetadata(seo: MyDailyKitSeo | null): Metadata {
-  const metadata: Metadata = {}
-  const favicon = seo?.branding?.favicon
-  const appleTouchIcon = seo?.branding?.appleTouchIcon
+  const favicon = seo?.branding?.favicon || LOCAL_FAVICON
+  const appleTouchIcon = seo?.branding?.appleTouchIcon || LOCAL_APPLE_TOUCH_ICON
 
-  // Setting metadata.icons disables Next.js's file-based app/icon.png and app/apple-icon.png,
-  // so fill whichever one MyDailyKit leaves empty with the local file. When both are null,
-  // leave icons unset and Next.js serves the local files on its own.
-  if (favicon || appleTouchIcon) {
-    const icon = favicon || LOCAL_FAVICON
-    metadata.icons = {
-      icon,
-      shortcut: icon,
-      apple: appleTouchIcon || LOCAL_APPLE_TOUCH_ICON,
-    }
+  const metadata: Metadata = {
+    icons: {
+      icon: favicon,
+      shortcut: favicon,
+      apple: appleTouchIcon,
+    },
   }
 
   const google = seo?.verification?.google
@@ -220,6 +215,88 @@ export function toSiteBrandingMetadata(seo: MyDailyKitSeo | null): Metadata {
   }
 
   return metadata
+}
+
+function buildSocialMetadata(
+  seo: MyDailyKitSeo,
+  fallbackOg: Metadata["openGraph"],
+  fallbackTwitter: Metadata["twitter"],
+  plainTitle?: string,
+  description?: string,
+): Pick<Metadata, "openGraph" | "twitter"> {
+  const ogTitle = seo.openGraph?.title || plainTitle || fallbackOg?.title
+  const ogDescription = seo.openGraph?.description || description || fallbackOg?.description
+  const ogUrl = seo.openGraph?.url || seo.canonical || fallbackOg?.url
+  const ogImages = seo.openGraph?.image
+    ? [
+        {
+          url: seo.openGraph.image,
+          width: 1200,
+          height: 630,
+          alt:
+            seo.openGraph.imageAlt ||
+            seo.openGraph.title ||
+            (typeof ogTitle === "string" ? ogTitle : SITE.name),
+        },
+      ]
+    : fallbackOg?.images
+
+  const openGraph: Metadata["openGraph"] = {
+    ...fallbackOg,
+    ...(seo.openGraph?.siteName ? { siteName: seo.openGraph.siteName } : {}),
+    ...(seo.openGraph?.type ? { type: seo.openGraph.type as "website" | "article" } : {}),
+    ...(ogTitle ? { title: ogTitle } : {}),
+    ...(ogDescription ? { description: ogDescription } : {}),
+    ...(ogUrl ? { url: ogUrl } : {}),
+    ...(ogImages ? { images: ogImages } : {}),
+  }
+
+  const twitterTitle = seo.twitter?.title || plainTitle || fallbackTwitter?.title
+  const twitterDescription = seo.twitter?.description || description || fallbackTwitter?.description
+  const twitterImage = seo.twitter?.image || seo.openGraph?.image
+  const twitterImages = twitterImage ? [twitterImage] : fallbackTwitter?.images
+
+  const twitter: Metadata["twitter"] = {
+    ...fallbackTwitter,
+    card: seo.twitter?.card || "summary_large_image",
+    ...(seo.twitter?.site ? { site: seo.twitter.site } : {}),
+    ...(seo.twitter?.creator ? { creator: seo.twitter.creator } : {}),
+    ...(twitterTitle ? { title: twitterTitle } : {}),
+    ...(twitterDescription ? { description: twitterDescription } : {}),
+    ...(twitterImages ? { images: twitterImages } : {}),
+  }
+
+  return { openGraph, twitter }
+}
+
+/** Root layout metadata preserving base title template & metadataBase while applying dynamic branding and social defaults. */
+export function toRootLayoutMetadata(seo: MyDailyKitSeo | null, baseMetadata: Metadata): Metadata {
+  const branding = toSiteBrandingMetadata(seo)
+  if (!seo) {
+    return { ...baseMetadata, ...branding }
+  }
+
+  const baseTitleDefault =
+    typeof baseMetadata.title === "object" && baseMetadata.title && "default" in baseMetadata.title
+      ? baseMetadata.title.default
+      : typeof baseMetadata.title === "string"
+        ? baseMetadata.title
+        : undefined
+  const plainTitle = seo.title || baseTitleDefault
+  const description = seo.description || baseMetadata.description || undefined
+  const social = buildSocialMetadata(
+    seo,
+    baseMetadata.openGraph,
+    baseMetadata.twitter,
+    plainTitle,
+    description,
+  )
+
+  return {
+    ...baseMetadata,
+    ...branding,
+    ...social,
+  }
 }
 
 export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): Metadata {
@@ -243,45 +320,13 @@ export function toNextMetadata(seo: MyDailyKitSeo | null, fallback: Metadata): M
     ...(languages ? { languages } : {}),
   }
 
-  const fallbackOg = fallback.openGraph
-  const ogTitle = seo.openGraph?.title || plainTitle || fallbackOg?.title
-  const ogDescription = seo.openGraph?.description || description || fallbackOg?.description
-  const ogUrl = seo.openGraph?.url || seo.canonical || fallbackOg?.url
-  const ogImages = seo.openGraph?.image
-    ? [
-      {
-        url: seo.openGraph.image,
-        width: 1200,
-        height: 630,
-        alt: seo.openGraph.imageAlt || (typeof ogTitle === "string" ? ogTitle : SITE.name),
-      },
-    ]
-    : fallbackOg?.images
-
-  const openGraph: Metadata["openGraph"] = {
-    ...fallbackOg,
-    ...(seo.openGraph?.siteName ? { siteName: seo.openGraph.siteName } : {}),
-    ...(seo.openGraph?.type ? { type: seo.openGraph.type as "website" | "article" } : {}),
-    ...(ogTitle ? { title: ogTitle } : {}),
-    ...(ogDescription ? { description: ogDescription } : {}),
-    ...(ogUrl ? { url: ogUrl } : {}),
-    ...(ogImages ? { images: ogImages } : {}),
-  }
-
-  const fallbackTwitter = fallback.twitter
-  const twitterTitle = seo.twitter?.title || plainTitle || fallbackTwitter?.title
-  const twitterDescription = seo.twitter?.description || description || fallbackTwitter?.description
-  const twitterImages = seo.twitter?.image ? [seo.twitter.image] : fallbackTwitter?.images
-
-  const twitter: Metadata["twitter"] = {
-    ...fallbackTwitter,
-    card: seo.twitter?.card || "summary_large_image",
-    ...(seo.twitter?.site ? { site: seo.twitter.site } : {}),
-    ...(seo.twitter?.creator ? { creator: seo.twitter.creator } : {}),
-    ...(twitterTitle ? { title: twitterTitle } : {}),
-    ...(twitterDescription ? { description: twitterDescription } : {}),
-    ...(twitterImages ? { images: twitterImages } : {}),
-  }
+  const { openGraph, twitter } = buildSocialMetadata(
+    seo,
+    fallback.openGraph,
+    fallback.twitter,
+    plainTitle,
+    description,
+  )
 
   const robots: Metadata["robots"] = seo.robots
     ? {

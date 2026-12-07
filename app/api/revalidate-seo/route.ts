@@ -1,5 +1,5 @@
 import crypto from "node:crypto"
-import { revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 import { normalizeSeoPath } from "@/lib/mydailykit"
 
@@ -78,22 +78,29 @@ export async function POST(request: Request) {
     : []
 
   const revalidatedTags: string[] = []
+  const uniquePaths = Array.from(new Set(rawPaths.map((path) => normalizeSeoPath(path))))
+  const isDefaultsUpdate =
+    payload.event === "seo.defaults.updated" || uniquePaths.includes("/") || uniquePaths.length === 0
 
-  if (rawPaths.length > 0) {
-    const uniquePaths = Array.from(new Set(rawPaths.map((path) => normalizeSeoPath(path))))
-    for (const path of uniquePaths) {
-      const tag = `mydailykit-seo:${path}`
-      revalidateTag(tag, { expire: 0 })
-      revalidatedTags.push(tag)
-    }
-  } else {
+  if (isDefaultsUpdate) {
     revalidateTag("mydailykit-seo", { expire: 0 })
     revalidatedTags.push("mydailykit-seo")
+    revalidatePath("/", "layout")
+  }
+
+  for (const path of uniquePaths) {
+    const tag = `mydailykit-seo:${path}`
+    revalidateTag(tag, { expire: 0 })
+    revalidatedTags.push(tag)
+    if (!isDefaultsUpdate) {
+      revalidatePath(path)
+    }
   }
 
   return NextResponse.json({
     revalidated: true,
     tags: revalidatedTags,
+    revalidatedLayout: isDefaultsUpdate,
     timestamp: new Date().toISOString(),
   })
 }

@@ -9,7 +9,7 @@ import PageTransition from "./components/PageTransition"
 import MobileCallBar from "./components/MobileCallBar"
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "./components/GoogleTagManager"
 import { SITE } from "@/lib/site"
-import { resolveSeo, resolveThemeColor, toSiteBrandingMetadata } from "@/lib/mydailykit"
+import { resolveSeo, resolveThemeColor, toRootLayoutMetadata } from "@/lib/mydailykit"
 
 // Poppins (from the existing brand) for headings; Nunito Sans for easy-to-read body text.
 const headingFont = Poppins({
@@ -98,7 +98,7 @@ const baseMetadata: Metadata = {
 // in MyDailyKit and come back on every resolve; "/" shares its cached fetch with the homepage.
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await resolveSeo("/", { locale: "en" })
-  return { ...baseMetadata, ...toSiteBrandingMetadata(seo) }
+  return toRootLayoutMetadata(seo, baseMetadata)
 }
 
 export async function generateViewport(): Promise<Viewport> {
