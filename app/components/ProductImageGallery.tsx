@@ -55,7 +55,7 @@ export default function ProductImageGallery({
           className="relative block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-inset"
           aria-label={`Open photo gallery for ${productName}`}
         >
-          <Image src={current.src} alt={current.alt} fill sizes={sizes} className="object-contain p-4 sm:p-6" />
+          <Image src={current.src} alt={current.alt} fill sizes={sizes} className="object-cover" />
         </button>
 
         <button
@@ -103,7 +103,7 @@ export default function ProductImageGallery({
                 i === index ? "border-brand-600 ring-2 ring-brand-200" : "border-sand-200 hover:border-sand-300"
               }`}
             >
-              <Image src={image.src} alt="" fill sizes="56px" className="object-contain p-1" />
+              <Image src={image.src} alt="" fill sizes="56px" className="object-cover" />
             </button>
           ))}
         </div>

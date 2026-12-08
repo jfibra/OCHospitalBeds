@@ -71,22 +71,25 @@ export const productCategories: ProductCategory[] = [
         },
         // The bundle offer graphic is last: it shows the old (949) phone number.
         images: [
-          { src: "/evenda-bed-main.jpg", alt: "Evenda Comfio bed with mattress", caption: "Evenda Comfio bed setup" },
-          { src: "/evenda-bed-angle.jpg", alt: "Evenda Comfio side view", caption: "Side view showing controls" },
           {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief mattress",
-            caption: "Medical-grade dual-layer mattress",
+            src: "/products/comfio-bundle-hero.png",
+            alt: "Comfio Home Care Bundle set up in a bright Southern California home",
+            caption: "Complete home care bundle with bed, mattress, and overbed table",
           },
           {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table",
-            caption: "Height adjustable overbed table",
+            src: "/products/comfio-bundle-studio.png",
+            alt: "Comfio Home Care Bundle studio view showing wood-finish bed, mattress, and overbed table",
+            caption: "Studio view of the complete Comfio bundle",
           },
           {
-            src: "/comfio-bundle-offer-primary.png",
-            alt: "Comfio Home Care Bundle Offer",
-            caption: "Complete bundle package",
+            src: "/products/dual-layer-mattress-hero.png",
+            alt: "Dual-layer pressure relief medical mattress included in the Comfio bundle",
+            caption: "Medical-grade dual-layer pressure relief mattress",
+          },
+          {
+            src: "/products/overbed-table-hero.png",
+            alt: "Height-adjustable rolling overbed table included in the Comfio bundle",
+            caption: "Height and tilt adjustable overbed table",
           },
         ],
         features: [
@@ -112,27 +115,26 @@ export const productCategories: ProductCategory[] = [
           bedSize: '36" Wide x 84" Long',
           maxWeight: "450 lbs",
         },
-        // The bundle graphic is last: it shows the old (949) phone number.
         images: [
           {
-            src: "/professional-hospital-bed-main.png",
-            alt: "Professional hospital bed rental with pressure relief mattress",
-            caption: "Advanced hospital bed setup",
+            src: "/products/professional-bundle-hero.png",
+            alt: "Professional Care Bundle clinical hospital bed set up in a bright home recovery room",
+            caption: "Complete professional care bundle setup",
           },
           {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief mattress",
-            caption: "Medical-grade dual-layer mattress",
+            src: "/products/professional-bundle-studio.png",
+            alt: "Professional Care Bundle studio view showing clinical hospital bed, mattress, and overbed table",
+            caption: "Studio view of the complete professional bundle",
           },
           {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table rental for hospital bed setup",
-            caption: "Height adjustable overbed table",
+            src: "/products/dual-layer-mattress-hero.png",
+            alt: "Dual-layer pressure relief medical mattress included in the Professional Care Bundle",
+            caption: "Medical-grade dual-layer pressure relief mattress",
           },
           {
-            src: "/professional-bundle-primary-new.png",
-            alt: "Professional hospital bed rental bundle with mattress and bedside accessories",
-            caption: "Complete professional bundle for advanced home care",
+            src: "/products/overbed-table-hero.png",
+            alt: "Height-adjustable rolling overbed table included in the Professional Care Bundle",
+            caption: "Height and tilt adjustable overbed table",
           },
         ],
         features: [
@@ -236,14 +238,14 @@ export const productCategories: ProductCategory[] = [
         },
         images: [
           {
-            src: "/foam-mattress-main.png",
-            alt: "High-density foam medical mattress rental",
-            caption: "Medical-grade foam construction",
+            src: "/products/dual-layer-mattress-hero.png",
+            alt: "Dual-Layer Pressure Relief Mattress with fluid-resistant antimicrobial cover",
+            caption: "Medical-grade dual-layer pressure relief mattress",
           },
           {
-            src: "/dual-layer-mattress-main.webp",
-            alt: "Dual-layer pressure relief foam mattress for hospital bed rental",
-            caption: "Anti-Microbial Cover Included",
+            src: "/products/dual-layer-mattress-detail.png",
+            alt: "Close-up of dual-layer convoluted foam core and antimicrobial cover",
+            caption: "Dual-layer pressure-redistribution foam detail",
           },
         ],
         features: [
@@ -275,9 +277,14 @@ export const productCategories: ProductCategory[] = [
         },
         images: [
           {
-            src: "/new-overbed-table.jpg",
-            alt: "Adjustable overbed table rental for bedside meals and reading",
-            caption: "Height and tilt adjustable design",
+            src: "/products/overbed-table-hero.png",
+            alt: "Adjustable Overbed Table with height and tilt controls on rolling casters",
+            caption: "Height and tilt adjustable overbed table",
+          },
+          {
+            src: "/products/overbed-table-lifestyle.png",
+            alt: "Adjustable Overbed Table positioned over a home care bed for meals and reading",
+            caption: "Convenient bedside use for meals and reading",
           },
         ],
         features: [

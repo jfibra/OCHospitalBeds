@@ -23,6 +23,7 @@ import { SITE_CONTACT, SITE_HOURS } from "@/lib/site"
 import { bundles, formatDeliveryPickup, formatPrice, productHref } from "@/lib/products"
 import { resolvePageMetadata } from "@/lib/seo"
 import { resolveLogoUrl, resolveSeo } from "@/lib/mydailykit"
+import { CUSTOMER_REVIEWS } from "@/lib/reviews"
 
 export async function generateMetadata(): Promise<Metadata> {
   return resolvePageMetadata({
@@ -80,26 +81,6 @@ const TRUST_POINTS = [
     icon: HeartHandshake,
     title: "Local since 2020",
     text: "A local business serving Southern California families, caregivers, and patients since 2020.",
-  },
-]
-
-const REVIEWS = [
-  {
-    quote:
-      "The team at OCHospitalBeds made everything so easy. They delivered the hospital bed the same day and set it up perfectly for my mother.",
-    name: "Sarah M.",
-    location: "Orange County",
-  },
-  {
-    quote: "Professional service and clean equipment. The bed was exactly what we needed for dad's recovery at home.",
-    name: "Michael R.",
-    location: "Los Angeles",
-  },
-  {
-    quote:
-      "Great customer service and fair prices. They were available whenever we had questions about the equipment.",
-    name: "Linda K.",
-    location: "San Diego",
   },
 ]
 
@@ -338,7 +319,7 @@ export default async function HomePage() {
         <div className="shell">
           <SectionIntro eyebrow="Reviews" title="What our customers say" id="reviews-title" />
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
-            {REVIEWS.map((review) => (
+            {CUSTOMER_REVIEWS.map((review) => (
               <li key={review.name}>
                 <figure className="surface flex h-full flex-col p-6 md:p-7">
                   <div role="img" aria-label="Rated 5 out of 5" className="flex gap-1">

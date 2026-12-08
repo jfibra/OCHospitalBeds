@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Phone, ShieldCheck, Sparkles, Truck } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Phone, ShieldCheck, Sparkles, Star, Truck } from "lucide-react"
 import ProductImageGallery from "@/app/components/ProductImageGallery"
 import ContactBand from "@/app/components/ContactBand"
 import MyDailyKitJsonLd from "@/app/components/MyDailyKitJsonLd"
@@ -18,6 +18,8 @@ import {
 import { SITE, SITE_CONTACT } from "@/lib/site"
 import { resolvePageMetadata } from "@/lib/seo"
 import { resolveLogoUrl, resolveSeo } from "@/lib/mydailykit"
+import { CUSTOMER_REVIEWS } from "@/lib/reviews"
+import { buildProductSchema } from "@/lib/structured-data"
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>
@@ -94,31 +96,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const relatedProducts = visibleProducts.filter((item) => item.id !== product.id)
 
   const productUrl = `${SITE.url}${path}`
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    category: product.categoryName,
-    description: product.description,
-    image: product.images.map((img) => `${SITE.url}${img.src}`),
-    brand: {
-      "@type": "Brand",
-      name: SITE.shortName,
-    },
-    offers: {
-      "@type": "Offer",
-      url: productUrl,
-      priceCurrency: "USD",
-      price: product.price,
-      availability: "https://schema.org/InStock",
-      seller: {
-        "@type": "MedicalBusiness",
-        name: SITE.shortName,
-        telephone: SITE_CONTACT.phonePlain,
-        logo: resolveLogoUrl(seo),
-      },
-    },
-  }
+  const productImageUrls = product.images.map((img) => `${SITE.url}${img.src}`)
+  const productSchema = buildProductSchema(product, resolveLogoUrl(seo))
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -135,7 +114,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   return (
     <>
       {hasRemoteJsonLd ? (
-        <MyDailyKitJsonLd structuredData={seo?.structuredData} />
+        <MyDailyKitJsonLd structuredData={seo?.structuredData} productImages={productImageUrls} />
       ) : (
         <script
           type="application/ld+json"
@@ -280,6 +259,49 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Customer Reviews */}
+      <section aria-labelledby="product-reviews-title" className="border-t border-sand-200 bg-white py-14 md:py-20">
+        <div className="shell">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">Customer reviews</p>
+              <h2 id="product-reviews-title" className="mt-2 text-2xl font-semibold md:text-3xl">
+                Trusted by Southern California families
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-full border border-sand-200 bg-sand-50 px-4 py-2 text-sm font-semibold text-navy-900">
+              <div role="img" aria-label="Rated 5 out of 5" className="flex gap-0.5">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Star key={i} aria-hidden className="h-4 w-4 fill-amber-400 text-amber-400" />
+                ))}
+              </div>
+              <span>5.0 / 5 · Based on {CUSTOMER_REVIEWS.length} Southern California customer reviews</span>
+            </div>
+          </div>
+
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {CUSTOMER_REVIEWS.map((review) => (
+              <li key={review.name}>
+                <figure className="surface flex h-full flex-col p-6">
+                  <div role="img" aria-label={`Rated ${review.rating} out of 5`} className="flex gap-1">
+                    {Array.from({ length: review.rating }, (_, i) => (
+                      <Star key={i} aria-hidden className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <blockquote className="mt-3 flex-1 leading-relaxed text-ink">
+                    &ldquo;{review.quote}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-5 border-t border-sand-200 pt-3.5">
+                    <span className="block font-display font-semibold text-navy-900">{review.name}</span>
+                    <span className="block text-sm text-ink-muted">{review.location}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

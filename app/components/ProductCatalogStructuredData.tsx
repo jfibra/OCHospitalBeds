@@ -1,5 +1,6 @@
-import { SITE, SITE_CONTACT } from "@/lib/site"
+import { SITE } from "@/lib/site"
 import { productHref, visibleProducts } from "@/lib/products"
+import { buildProductSchema } from "@/lib/structured-data"
 
 interface ProductCatalogStructuredDataProps {
   /** Organization logo URL (MyDailyKit `seo.branding.logo`). */
@@ -30,31 +31,7 @@ export default function ProductCatalogStructuredData({
     })),
   }
 
-  const productSchemas = visibleProducts.map((product) => ({
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    category: product.categoryName,
-    description: product.description,
-    image: `${SITE.url}${product.images[0]?.src ?? "/hero-image.png"}`,
-    brand: {
-      "@type": "Brand",
-      name: SITE.shortName,
-    },
-    offers: {
-      "@type": "Offer",
-      url: `${SITE.url}${productHref(product)}`,
-      priceCurrency: "USD",
-      price: product.price,
-      availability: "https://schema.org/InStock",
-      seller: {
-        "@type": "MedicalBusiness",
-        name: SITE.shortName,
-        telephone: SITE_CONTACT.phonePlain,
-        logo,
-      },
-    },
-  }))
+  const productSchemas = visibleProducts.map((product) => buildProductSchema(product, logo))
 
   return (
     <script
